@@ -30,3 +30,15 @@ Cada regra tem um ID citado no teste que a cobre. O formato dos dados está em `
 | R-BD-006 | Arquivo que não é um banco SQLite é recusado, e não é alterado. |
 | R-BD-007 | O banco padrão é `dados/alfaiate.sqlite`, na raiz do projeto. |
 | R-BD-008 | Encerrar a API fecha o banco e libera o arquivo. |
+
+## Projetos (B03)
+
+| ID | Regra |
+|---|---|
+| R-PRJ-001 | `POST /api/v1/projects` com documento válido dá 201 e o envelope `id`, `revision` 1, `updatedAt` em UTC e `document` idêntico ao enviado. |
+| R-PRJ-002 | Cada criação gera um projeto novo com ID próprio, mesmo com documento igual (é assim que se duplica). |
+| R-PRJ-003 | `GET /api/v1/projects/:id` devolve o mesmo envelope da criação, inclusive depois de reiniciar a API. |
+| R-PRJ-004 | `GET /api/v1/projects/:id` de projeto inexistente dá 404 `NOT_FOUND`. |
+| R-PRJ-005 | `GET /api/v1/projects` lista `id`, `name`, `revision` e `updatedAt`, do mais recente ao mais antigo, com empate resolvido por `id`. Sem projetos, devolve lista vazia. |
+| R-PRJ-006 | Documento que cita imagem não cadastrada (referência, fundo ou camada) dá 422 `MISSING_ASSET`, e nada é gravado. |
+| R-PRJ-007 | Documento inválido dá 422 `INVALID_DOCUMENT`, e nada é gravado. |

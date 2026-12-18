@@ -1,6 +1,7 @@
 import Fastify, { type FastifyError, type FastifyReply } from 'fastify'
 import { openDatabase } from './db.ts'
 import { ApiError } from './errors.ts'
+import { registerProjects } from './projects.ts'
 
 const httpErrors: Record<number, [code: string, message: string]> = {
   400: ['BAD_JSON', 'O corpo não é um JSON válido.'],
@@ -30,6 +31,7 @@ export function buildApp({ dbPath }: { dbPath: string }) {
   app.setNotFoundHandler(notFound)
 
   app.get('/api/v1/health', async () => ({ ok: true, apiVersion: 1 }))
+  registerProjects(app, db)
 
   return app
 }
