@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Alfaiate · Provador</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f7f7f3;
+      color: #212328;
+      font:
+        15px "Segoe UI",
+        sans-serif;
+      margin: 0 auto;
+      width: min(94%, 1660px);
+    }
+    header,
+    nav,
+    footer,
+    .row,
+    .seg,
+    .tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      height: 68px;
+      border-bottom: 1px solid #dadad6;
+    }
+    b {
+      font: italic bold 32px Georgia;
+      letter-spacing: -2px;
+    }
+    i,
+    small,
+    a {
+      color: #234fc5;
+    }
+    small,
+    label {
+      font: 600 11px monospace;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+    }
+    .row {
+      padding: 19px 0;
+    }
+    h1 {
+      font: normal 45px Georgia;
+      letter-spacing: -1.3px;
+      margin: 3px 0 0;
+    }
+    button {
+      cursor: pointer;
+      font: 600 14px "Segoe UI";
+      padding: 10px 17px;
+      border: none;
+      background: none;
+      color: inherit;
+      border-radius: 30px;
+    }
+    button:hover {
+      background: #e2e8fb;
+    }
+    .on,
+    #save {
+      color: white;
+      background: #24262c;
+    }
+    #save {
+      background: #2048bd;
+    }
+    .seg {
+      background: #e9e9e6;
+      border-radius: 30px;
+      gap: 1px;
+      padding: 4px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    article {
+      position: relative;
+      background: radial-gradient(ellipse at 50% 30%, #fff, #e2e2de);
+      border-radius: 18px;
+      height: clamp(410px, calc(100dvh - 328px), 890px);
+      overflow: hidden;
+    }
+    article label {
+      position: absolute;
+      left: 15px;
+      top: 18px;
+      background: #ffffffd9;
+      padding: 8px 12px;
+      border-radius: 20px;
+      pointer-events: none;
+    }
+    article button {
+      position: absolute;
+      top: 15px;
+      right: 14px;
+      background: #fffd;
+      padding: 7px 12px;
+      font-size: 17px;
+    }
+    canvas {
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      width: 100%;
+      height: 100%;
+    }
+    nav {
+      flex-wrap: wrap;
+      padding: 16px 0;
+    }
+    nav .seg button {
+      padding: 8px 13px;
+    }
+    footer {
+      font-size: 13px;
+      border-top: 1px solid #dededb;
+      padding: 13px 0;
+      color: #636773;
+    }
+    input {
+      width: 100px;
+      accent-color: #224cca;
+    }
+    #credits {
+      margin-top: 10px;
+      line-height: 1.7;
+    }
+    main.solo {
+      grid-template-columns: 1fr;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #status {
+      padding: 20px;
+    }
+    @media (max-width: 850px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      article {
+        height: 62vh;
+      }
+      header {
+        height: 57px;
+      }
+      .row,
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .row {
+        padding: 10px 0;
+      }
+      h1 {
+        font-size: 34px;
+      }
+      button,
+      nav .seg button {
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+      .tools {
+        flex-wrap: wrap;
+      }
+      nav {
+        gap: 8px;
+      }
+      input {
+        width: 85px;
+      }
+    }
+    select {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: #fffffff0;
+      border: 1px solid #ddd;
+      border-radius: 24px;
+      font: 600 14px Segoe UI;
+      padding: 8px 12px;
+      max-width: 90%;
+      cursor: pointer;
+    }
+    #next {
+      background: #dfe7ff;
+      color: #133a99;
+    }
+    .row {
+      flex-wrap: wrap;
+    }
+    article {
+      min-width: 0;
+    }
+  </style>
+  <style>
+    #load {
+      background: #2048bd;
+      color: white;
+    }
+    #save {
+      background: #e5e9f5;
+      color: #162450;
+    }
+    h1 {
+      font-size: 36px;
+      max-width: min(44vw, 650px);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    #info {
+      font-size: 13px;
+      color: #545c68;
+    }
+    .row {
+      padding: 10px 0;
+    }
+    #load:disabled {
+      opacity: 0.5;
+    }
+    @media (max-width: 720px) {
+      header {
+        height: auto;
+        padding: 8px 0;
+        flex-wrap: wrap;
+      }
+      h1 {
+        max-width: 85vw;
+      }
+    }
+    #sizes {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    #sizes select {
+      position: static;
+      border-radius: 10px;
+    }
+    #sizes span {
+      color: #4c5264;
+    }
+    article {
+      height: clamp(385px, calc(100dvh - 386px), 850px);
+    }
+    main {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    }
+  </style>
+  <header>
+    <b>Alfaiate<i>.</i></b>
+    <div class="tools">
+      <input
+        id="file"
+        type="file"
+        hidden
+        accept="image/png,image/jpeg,image/webp"
+      /><button disabled id="load">＋ Carregar arte</button
+      ><button id="save">Salvar PNG ↓</button>
+    </div>
+  </header>
+  <div class="row">
+    <div>
+      <small>Provador 3D</small>
+      <h1>Somos Um · Exemplo</h1>
+      <div id="info">
+        Arraste a arte pronta aqui ou use Carregar arte. Prefira PNG
+        transparente.
+      </div>
+    </div>
+    <div class="tools">
+      <button id="next">Próximo trio →</button>
+      <div class="seg" id="mode">
+        <button>Sem arte</button><button class="on">Estampada</button>
+      </div>
+    </div>
+  </div>
+  <div id="status">Carregando os três modelos…</div>
+  <div id="sizes">
+    <strong>Camisa</strong
+    ><select aria-label="Tamanho" id="filter">
+      <option value="">Todos os tamanhos</option>
+      <option>P</option>
+      <option>M</option>
+      <option>G</option>
+      <option>GG</option></select
+    ><button id="assign">Vincular modelos</button><span id="note"></span>
+  </div>
+  <dialog id="grade" style="border: 0; border-radius: 18px">
+    <h2>Grade de referência</h2>
+    <p>
+      Indique o tamanho de cada modelo para esta comparação.<br />Os vínculos
+      ficam neste navegador e podem ser alterados.
+    </p>
+    <div id="list"></div>
+    <button id="done">Concluir</button>
+  </dialog>
+  <style>
+    #list select {
+      position: static;
+    }
+    #list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    #list label {
+      font: 14px Segoe UI;
+      text-transform: none;
+      letter-spacing: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    #grade {
+      max-width: 95%;
+      max-height: 90vh;
+    }
+    #done {
+      background: #2148bd;
+      color: white;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) {
+      #list {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+  </style>
+  <main></main>
+  <nav>
+    <div class="seg" id="angles">
+      <button class="on">Frente</button><button>¾</button><button>Lado</button
+      ><button>Costas</button>
+    </div>
+    <div class="tools">
+      <button id="spin">▷ Girar</button><button id="reset">↺ Restaurar</button>
+    </div>
+    <div class="tools">
+      <label for="scale">Estampa</label
+      ><input
+        id="scale"
+        type="range"
+        min=".25"
+        max="1.12"
+        value="1"
+        step=".01"
+      /><label for="height">Altura</label
+      ><input
+        id="height"
+        type="range"
+        min="-1"
+        max="1"
+        step=".01"
+        value="0"
+      /><label for="side">Lado</label
+      ><input
+        id="side"
+        type="range"
+        min="-1"
+        max="1"
+        value="0"
+        step=".01"
+      /><label for="zoom">Zoom</label
+      ><input
+        id="zoom"
+        type="range"
+        min=".39"
+        max="1.85"
+        step=".01"
+        value="1"
+      />
+    </div>
+  </nav>
+  <footer>
+    <span
+      >Arraste a pessoa para girar · Use ↗ para ampliar · Projeção frontal
+      sobre a roupa original</span
+    >
+    <details>
+      <summary>Modelos e créditos</summary>
+      <div id="credits">
+        Estudo de aplicação da estampa e compressão dos modelos, ajustes de
+        contraste e enquadramento. Modelos do Sketchfab sob
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      </div>
+    </details>
+  </footer>
+  <!-- LICENSE_TXT -->
+  <script>
+    THREE_JS;
+  </script>
+  <script>
+    DECODER_JS;
+  </script>
+  <script>
+    const T = THREE,
+      $ = (s) => document.querySelector(s),
+      all = (s) => [...document.querySelectorAll(s)],
+      models = MODELS_DATA,
+      views = [],
+      loader = new T.TextureLoader();
+    let yaw = 0,
+      pitch = 0,
+      solo = -1,
+      printing = true,
+      raf = 0,
+      last = 0;
+    const texture = async (src) => {
+      let t = await loader.loadAsync(src);
+      t.flipY = false;
+      t.colorSpace = T.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    };
+    const config = [
+      [-0.033, 0.21, 0.26, 0.292, 0],
+      [-0.026, 0.207, 0.218, 0.292, 0],
+      [-0.052, 0.209, 0.239, 0.292, 0],
+      [-0.046, 0.205, 0.209, 0.292, 0],
+      [-0.006, 0.207, 0.239, 0.292, 0.036],
+      [-0.054, 0.211, 0.209, 0.292, 0],
+      [-0.001, 0.21, 0.236, 0.292, 0],
+      [-0.037, 0.21, 0.235, 0.292, 0],
+      [0.01, 0.207, 0.239, 0.292, 0.05],
+      [-0.028, 0.183, 0.206, 0.292, 0],
+      [0.039, 0.204, 0.188, 0.292, 0],
+      [0.017, 0.215, 0.239, 0.292, -0.03],
+      [0.014, 0.207, 0.239, 0.292, 0],
+      [0.001, 0.194, 0.214, 0.292, 0],
+    ];
+    const custom = { value: 0 },
+      side = { value: 0 };
+    let print,
+      page = 0,
+      cards = [];
+    const order = [4, 5, 0, 9, 1, 3, 2, 6, 7, 8, 10, 12, 11, 13, 4],
+      names = [
+        "Preta · ampla",
+        "Azul · bolsa",
+        "Marinho",
+        "Preta · casual",
+        "Preta · original",
+        "Preta · cabelo curto",
+        "Grafite",
+        "Roxa",
+        "Branca · casual",
+        "Verde-menta",
+        "Listrada",
+        "Preta · tatuagens",
+        "Branca · jeans",
+        "Branca · esporte",
+      ];
+    async function group(n) {
+      const subset = order
+        .slice(0, 14)
+        .filter((k) => !$("#filter").value || grade[k] === chosen);
+      const total = Math.ceil(subset.length / 3);
+      page = n % Math.max(total, 1);
+      solo = -1;
+      $("main").classList.remove("solo");
+      $("#note").textContent = subset.length
+        ? subset.length + " modelos · Vínculos visuais, sem medidas reais"
+        : "Nenhum vínculo para " +
+          chosen +
+          ". Use Vincular modelos ou veja todos.";
+      $("#save").disabled = !subset.length;
+      $("#next").hidden = total <= 1;
+      cards.forEach((card, i) => {
+        card.hidden = i + page * 3 >= subset.length;
+        card.rev = (card.rev || 0) + 1;
+        card.lastChild.textContent = "↗";
+        for (const opt of card.querySelector("select").options) {
+          const k = +opt.value;
+          opt.disabled = !subset.includes(k);
+          opt.textContent = names[k] + " · " + (grade[k] || "Sem tamanho");
+        }
+      });
+      $("#next").disabled = true;
+      await Promise.all(
+        subset.slice(page * 3, page * 3 + 3).map((k, i) => change(i, k)),
+      );
+      $("#next").disabled = false;
+      $("#status").hidden = true;
+      resize();
+      window.onresize = resize;
+      window.ready = true;
+    }
+    async function init() {
+      await MeshoptDecoder.ready;
+      const sample = await texture("data:image/jpeg;base64,ARTDATA");
+      const initial = document.createElement("canvas");
+      initial.width = 1600;
+      initial.height = 1184;
+      initial.getContext("2d").drawImage(sample.image, 0, 0, 1600, 1184);
+      sample.dispose();
+      print = new T.CanvasTexture(initial);
+      print.flipY = false;
+      print.colorSpace = T.SRGBColorSpace;
+      print.anisotropy = 4;
+      for (let i = 0; i < 3; i++) {
+        let card = document.createElement("article");
+        card.innerHTML =
+          '<canvas></canvas><select aria-label="Pessoa ' +
+          (i + 1) +
+          '">' +
+          order
+            .slice(0, 14)
+            .map(
+              (k, j) =>
+                '<option value="' +
+                k +
+                '">' +
+                String(j + 1).padStart(2, "0") +
+                " · " +
+                names[k] +
+                "</option>",
+            )
+            .join("") +
+          '</select><button aria-label="Ampliar">↗</button>';
+        $("main").append(card);
+        cards.push(card);
+        card.querySelector("select").onchange = (e) =>
+          change(i, +e.target.value);
+      }
+      $("#next").onclick = () => group(page + 1);
+      for (let model of models) {
+        let link = document.createElement("a");
+        link.textContent =
+          model.meta.title + " · " + model.meta.author.split(" (")[0];
+        link.href = model.meta.source;
+        link.target = "_blank";
+        $("#credits").append(document.createElement("br"), link);
+      }
+      await group(0);
+    }
+    async function change(slot, k) {
+      let model = models[k],
+        card = cards[slot],
+        rev = (card.rev = (card.rev || 0) + 1);
+      card.querySelector("select").value = k;
+      let old = views[slot];
+      let r =
+          old?.r ||
+          new T.WebGLRenderer({
+            canvas: card.firstChild,
+            alpha: true,
+            antialias: true,
+            preserveDrawingBuffer: true,
+          }),
+        s = new T.Scene(),
+        c = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 10),
+        root = new T.Group(),
+        pivot = new T.Group();
+      s.add(pivot);
+      pivot.add(root);
+      let [cx, cy, aw, h, z] = config[k];
+      root.position.set(-cx, -0.232, -z);
+      s.add(new T.HemisphereLight(0xffffff, 0xe8e3dc, 1.65));
+      for (let [x, y, w, p] of [
+        [-3, 5, 4, 1.66],
+        [4, 2, 3, 0.7],
+        [2, 3, -4, 1.56],
+      ]) {
+        let l = new T.DirectionalLight(0xffffff, p);
+        l.position.set(x, y, w);
+        s.add(l);
+      }
+      let size = { value: 1 },
+        up = { value: 0 },
+        enabled = { value: 1 };
+      let mats = await Promise.all(
+        model.mats.map(async (m, i) => {
+          let t = m.pic ? await texture(m.pic) : null;
+          let mat = new T.MeshStandardMaterial({
+            map: t,
+            roughness: 0.91,
+            side: T.DoubleSide,
+            color: 0xffffff,
+            alphaTest: 0.38,
+            transparent: m.name === "glasses",
+          });
+          mat.onBeforeCompile = (q) => {
+            Object.assign(q.uniforms, {
+              custom,
+              side,
+              print: { value: print },
+              sizeP: size,
+              up,
+              enabled,
+              ctr: { value: new T.Vector2(cx, cy) },
+              widthP: { value: aw },
+              which: { value: [8, 9, 10, 12, 13].includes(k) ? 1 : 0 },
+              mint: { value: +(k === 9) },
+              depth: { value: z },
+            });
+            q.vertexShader =
+              "varying float tee; varying vec3 localP;\n" +
+              q.vertexShader.replace(
+                "#include <begin_vertex>",
+                "#include <begin_vertex>\nlocalP=position;tee=1.;",
+              );
+            q.fragmentShader =
+              "varying float tee; varying vec3 localP; uniform sampler2D print; uniform float custom,side,mint,depth,sizeP,up,enabled,which,widthP;uniform vec2 ctr;\n" +
+              q.fragmentShader.replace(
+                "#include <map_fragment>",
+                `#include <map_fragment>
+ vec3 p=localP;
+
+ vec2 st=(p.xy-ctr)/widthP; st.x-=side*.17;st.y-=up*.122;st/=sizeP;st=st*vec2(1.,-1.35135)+vec2(.496,.477);
+ if((which!=1.||tee>.5)&&enabled>.5 && p.z>depth+.012 && min(st.x,st.y)>0. && max(st.x,st.y)<1.){
+ vec4 art=texture2D(print,st);vec3 pic=art.rgb;float ink=custom>.5?art.a:smoothstep(.036,.135,max(pic.r,pic.b));if(mint>.5)ink*=smoothstep(.08,.31,diffuseColor.g);if(which>.5&&custom<.5)pic=mix(vec3(.005,.012,.04),pic,smoothstep(.04,.22,pic.b-pic.r));diffuseColor.rgb=mix(diffuseColor.rgb,pic,ink);}
+ `,
+              );
+          };
+          return mat;
+        }),
+      );
+      if (card.rev !== rev) {
+        mats.forEach((m) => {
+          m.map.dispose();
+          m.dispose();
+        });
+        return;
+      }
+      if (old)
+        old.s.traverse((o) => {
+          if (o.isMesh) {
+            o.material.map.dispose();
+            o.material.dispose();
+            o.geometry.dispose();
+          }
+        });
+      for (let o of model.meshes) {
+        let g = new T.BufferGeometry(),
+          read = (s) =>
+            Uint8Array.fromBase64
+              ? Uint8Array.fromBase64(s)
+              : Uint8Array.from(atob(s), (x) => x.charCodeAt(0)),
+          b = new Uint8Array(o.count * 16),
+          idx = new Uint8Array(o.len * 4);
+        MeshoptDecoder.decodeVertexBuffer(b, o.count, 16, read(o.v));
+        MeshoptDecoder.decodeIndexBuffer(idx, o.len, 4, read(o.i));
+        let d = new DataView(b.buffer),
+          p = new Float32Array(o.count * 3),
+          n = new Int8Array(o.count * 3),
+          u = new Uint16Array(o.count * 2);
+        for (let j = 0; j < o.count; j++) {
+          for (let l = 0; l < 3; l++) {
+            p[j * 3 + l] = d.getInt16(j * 16 + 2 * l, true) / 32000;
+            n[j * 3 + l] = d.getInt8(j * 16 + 6 + l);
+          }
+          for (let l = 0; l < 2; l++)
+            u[j * 2 + l] = d.getUint16(j * 16 + 10 + 2 * l, true);
+        }
+        g.setAttribute("position", new T.BufferAttribute(p, 3));
+        g.setAttribute("normal", new T.BufferAttribute(n, 3, true));
+        g.setAttribute("uv", new T.BufferAttribute(u, 2, true));
+        g.setIndex(new T.BufferAttribute(new Uint32Array(idx.buffer), 1));
+        root.add(new T.Mesh(g, mats[o.m]));
+      }
+      c.position.z = 3;
+      views[slot] = { r, s, c, pivot, card, h, size, up, enabled, k };
+      let start,
+        can = card.firstChild;
+      can.onpointerdown = (e) => {
+        stop();
+        can.setPointerCapture(e.pointerId);
+        start = [e.clientX, e.clientY, yaw, pitch];
+      };
+      can.onpointermove = (e) => {
+        if (!start) return;
+        yaw = start[2] + (e.clientX - start[0]) * 0.011;
+        pitch = Math.max(
+          -0.63,
+          Math.min(0.63, start[3] + (e.clientY - start[1]) * 0.005),
+        );
+        draw();
+      };
+      can.onlostpointercapture = () => (start = null);
+      card.lastChild.onclick = () => focusOne(solo === slot ? -1 : slot);
+      resize();
+    }
+    function resize() {
+      views.forEach(({ r, card }) => {
+        if (!card.hidden) {
+          r.setPixelRatio(Math.min(2, Math.max(1.6, devicePixelRatio)));
+          r.setSize(card.clientWidth, card.clientHeight, false);
+        }
+      });
+      draw();
+    }
+    function focusOne(i) {
+      if (i < 0) {
+        solo = -1;
+        $("main").classList.remove("solo");
+        cards.forEach((card, j) => {
+          card.hidden =
+            j + page * 3 >=
+            order
+              .slice(0, 14)
+              .filter((k) => !$("#filter").value || grade[k] === chosen).length;
+          card.lastChild.textContent = "↗";
+        });
+        resize();
+        return;
+      }
+      solo = i;
+      $("main").classList.toggle("solo", i >= 0);
+      views.forEach(({ card }, j) => {
+        card.hidden = i >= 0 && i !== j;
+        card.lastChild.textContent = i === j ? "↙ Todos" : "↗";
+      });
+      resize();
+    }
+    const angles = [0, 0.72, Math.PI / 2, Math.PI];
+    function draw() {
+      side.value = +$("#side").value;
+      all("#angles button").forEach((b, i) =>
+        b.classList.toggle("on", Math.cos(yaw - angles[i]) > 0.999),
+      );
+      all("#mode button").forEach((b, i) =>
+        b.classList.toggle("on", +printing === i),
+      );
+      views.forEach(({ r, s, c, pivot, card, h, size, up, enabled }, k) => {
+        if (card.hidden) return;
+        let a = card.clientWidth / card.clientHeight,
+          H = Math.max(h, 0.181 / a) / +$("#zoom").value;
+        c.left = -H * a;
+        c.right = H * a;
+        c.top = H;
+        c.bottom = -H;
+        c.updateProjectionMatrix();
+        size.value = +$("#scale").value;
+        up.value = +$("#height").value;
+        enabled.value = +printing;
+        pivot.position.y =
+          0.232 *
+          Math.max(0, Math.min(1, (1 - Number($("#zoom").value)) / 0.46));
+        pivot.rotation.set(pitch, yaw, 0, "YXZ");
+        r.render(s, c);
+      });
+    }
+    all("input").forEach((x) => (x.oninput = draw));
+    all("#angles button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          stop();
+          yaw = angles[i];
+          pitch = 0;
+          draw();
+        }),
+    );
+    all("#mode button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          printing = !!i;
+          draw();
+        }),
+    );
+    function stop() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      $("#spin").textContent = "▷ Girar";
+    }
+    function spin(t) {
+      yaw += Math.min(60, t - last) * 0.0007;
+      last = t;
+      draw();
+      raf = requestAnimationFrame(spin);
+    }
+    $("#spin").onclick = () => {
+      if (raf) return stop();
+      $("#spin").textContent = "Ⅱ Pausar";
+      raf = requestAnimationFrame(spin);
+    };
+    $("#reset").onclick = () => {
+      stop();
+      yaw = pitch = 0;
+      printing = true;
+      all("input").forEach((x) => (x.value = x.defaultValue));
+      focusOne(-1);
+    };
+    $("#save").onclick = () => {
+      if (!views.some((v) => !v.card.hidden)) return;
+      draw();
+      let list = views.filter((v) => !v.card.hidden),
+        canvas = document.createElement("canvas"),
+        w = list[0].r.domElement.width,
+        h = list[0].r.domElement.height;
+      canvas.width = w * list.length;
+      canvas.height = h + 96;
+      let g = canvas.getContext("2d");
+      g.fillStyle = "#f3f3ef";
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      g.fillStyle = "#303642";
+      g.font = "18px Segoe UI";
+      list.forEach((v, i) => {
+        g.drawImage(v.r.domElement, w * i, 0, w, h);
+        let m = models[v.k].meta;
+        g.fillText(
+          m.title + " · " + m.author.split(" (")[0],
+          i * w + 14,
+          h + 21,
+          w - 28,
+        );
+        g.fillText(m.source, i * w + 14, h + 48, w - 28);
+        g.fillText(
+          "Adaptação · CC BY 4.0 · creativecommons.org/licenses/by/4.0/",
+          i * w + 14,
+          h + 74,
+          w - 28,
+        );
+      });
+      let a = document.createElement("a");
+      a.href = canvas.toDataURL();
+      a.download = "Alfaiate-" + (chosen || "comparacao") + ".png";
+      a.click();
+    };
+    const grade = {},
+      key = "alfaiate.grade.v1";
+    let chosen = "";
+    try {
+      Object.assign(grade, JSON.parse(localStorage.getItem(key) || "{}"));
+    } catch {}
+    for (const k of order.slice(0, 14)) {
+      const label = document.createElement("label"),
+        select = document.createElement("select");
+      label.textContent = names[k];
+      for (const size of ["", "P", "M", "G", "GG"])
+        select.add(new Option(size || "Sem tamanho", size));
+      select.value = grade[k] || "";
+      select.onchange = () => {
+        grade[k] = select.value;
+      };
+      label.append(select);
+      $("#list").append(label);
+    }
+    $("#assign").onclick = () => $("#grade").showModal();
+    $("#grade").onclose = () => {
+      try {
+        localStorage.setItem(key, JSON.stringify(grade));
+      } catch {
+        alert("Vínculos válidos apenas nesta sessão.");
+      }
+      group(0);
+    };
+    $("#done").onclick = () => $("#grade").close();
+    $("#filter").onchange = () => {
+      chosen = $("#filter").value;
+      group(0);
+    };
+
+    let uploadId = 0;
+    async function applyFile(file) {
+      if (!file) return;
+      const id = ++uploadId;
+      try {
+        if (
+          !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
+          file.size > 10485760
+        )
+          throw Error("Use PNG, JPEG ou WebP de até 10 MB.");
+        const bmp = await createImageBitmap(file);
+        if (id !== uploadId) {
+          bmp.close();
+          return;
+        }
+        if (bmp.width * bmp.height > 20000000) {
+          bmp.close();
+          throw Error("Use uma imagem de até 20 megapixels.");
+        }
+        const c = document.createElement("canvas");
+        c.width = 1600;
+        c.height = 1184;
+        const scale = Math.min(c.width / bmp.width, c.height / bmp.height);
+        const w = scale * bmp.width,
+          h = scale * bmp.height;
+        c.getContext("2d").drawImage(
+          bmp,
+          (c.width - w) / 2,
+          (c.height - h) / 2,
+          w,
+          h,
+        );
+        bmp.close();
+        print.image = c;
+        print.needsUpdate = true;
+        custom.value = 1;
+        printing = true;
+        stop();
+        yaw = pitch = 0;
+        $("h1").textContent = file.name;
+        $("#info").textContent =
+          "Arte carregada · As cores e o fundo do arquivo são preservados.";
+        $("#load").textContent = "Trocar arte";
+        draw();
+      } catch (e) {
+        $("#info").textContent = e.message.startsWith("Use ")
+          ? e.message
+          : "Não foi possível ler essa imagem. Tente outro arquivo.";
+      }
+    }
+    $("#file").onchange = (e) => {
+      applyFile(e.target.files[0]);
+      e.target.value = "";
+    };
+    $("#load").onclick = () => $("#file").click();
+    window.ondragover = (e) => e.preventDefault();
+    window.ondrop = (e) => {
+      e.preventDefault();
+      if (window.ready) applyFile(e.dataTransfer.files[0]);
+    };
+    init()
+      .then(() => ($("#load").disabled = false))
+      .catch((e) => {
+        $("#status").textContent =
+          "Não foi possível iniciar o 3D. Verifique o WebGL. " + e.message;
+        console.error(e);
+      });
+  </script>
+</html>

@@ -1,26 +1,11 @@
 # Alfaiate
 
-Protótipo de um estúdio de criação de camisetas no navegador. A primeira versão apresenta três estudos gráficos originais. Compare as propostas, abra cada estampa e amplie os detalhes.
+Provador local de camisetas para eventos. Carregue uma arte pronta e compare a mesma estampa em pessoas diferentes. A prévia frontal permite ajustar posição e escala, girar os modelos, filtrar por tamanho de referência e salvar PNG.
 
-## Experimentar
+## Como experimentar
 
-Baixe o repositório e abra **index.html** no navegador. Funciona offline, sem instalação. Use as setas para navegar e Esc para voltar à comparação.
+A página pública **index.html** mostra o estudo inicial com três ilustrações genéricas. O [provador](web/README.md) usa um catálogo local de modelos que fica fora deste repositório. A roupa e o caimento são os originais de cada modelo. A grade visual não representa medidas reais.
 
 ## Desenvolvimento
 
-O protótipo usa HTML, CSS, JavaScript e SVG. O diretório [contracts](contracts/) contém o esquema JSON proposto para projetos editáveis. O protótipo visual ainda não lê esses arquivos.
-
-Para testar o contrato com Node.js e npm, execute na raiz
-
-```sh
-npm install --no-save --package-lock=false ajv@8
-node contracts/check.cjs
-```
-
-## Próximos passos
-
-- Editar texto, posição e cor da estampa em 2D.
-- Sincronizar painéis de arte com uma prévia 3D.
-- Salvar projetos locais e comparar variações de corte e tamanho.
-
-As ilustrações atuais são estudos visuais. A simulação de tecido e os moldes de produção ficam para etapas futuras.
+O front em web/ gera HTML offline. O serviço em api/ e o contrato em contracts/ dão suporte ao futuro salvamento das provas. O próximo passo visual é padronizar a cor da camiseta preservando sombras e acessórios.

@@ -1,0 +1,15 @@
+{
+  "name": "alfaiate-provador",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "three": "0.160.0",
+    "meshoptimizer": "0.20.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
