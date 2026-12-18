@@ -1,0 +1,308 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "name",
+    "fit",
+    "body",
+    "size",
+    "colors",
+    "referenceId",
+    "allOver",
+    "layers"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "fit": {
+      "enum": [
+        "regular",
+        "slim",
+        "oversized"
+      ]
+    },
+    "body": {
+      "enum": [
+        "straight",
+        "broad",
+        "curved"
+      ]
+    },
+    "size": {
+      "enum": [
+        "P",
+        "M",
+        "G",
+        "GG"
+      ]
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "front",
+        "back",
+        "leftSleeve",
+        "rightSleeve",
+        "collar"
+      ],
+      "properties": {
+        "front": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "back": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "leftSleeve": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "rightSleeve": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "collar": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    },
+    "referenceId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "allOver": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assetId",
+            "mode",
+            "scale"
+          ],
+          "properties": {
+            "assetId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            "mode": {
+              "enum": [
+                "cover",
+                "repeat"
+              ]
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 8
+            }
+          }
+        }
+      ]
+    },
+    "layers": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "panel",
+              "x",
+              "y",
+              "width",
+              "height",
+              "rotation",
+              "opacity",
+              "visible",
+              "kind",
+              "text",
+              "font",
+              "color"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+              },
+              "panel": {
+                "enum": [
+                  "front",
+                  "back",
+                  "leftSleeve",
+                  "rightSleeve",
+                  "collar"
+                ]
+              },
+              "x": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 2
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 2
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 4
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 4
+              },
+              "rotation": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "text"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "font": {
+                "enum": [
+                  "sans",
+                  "serif"
+                ]
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "bold": {
+                "type": "boolean"
+              },
+              "italic": {
+                "type": "boolean"
+              },
+              "strokeColor": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "strokeWidth": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.1
+              },
+              "capsule": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "panel",
+              "x",
+              "y",
+              "width",
+              "height",
+              "rotation",
+              "opacity",
+              "visible",
+              "kind",
+              "assetId"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+              },
+              "panel": {
+                "enum": [
+                  "front",
+                  "back",
+                  "leftSleeve",
+                  "rightSleeve",
+                  "collar"
+                ]
+              },
+              "x": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 2
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 2
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 4
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 4
+              },
+              "rotation": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "image"
+              },
+              "assetId": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

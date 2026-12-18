@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "name": "Luz do Mundo",
+  "fit": "regular",
+  "body": "straight",
+  "size": "M",
+  "colors": {
+    "front": "#215448",
+    "back": "#215448",
+    "leftSleeve": "#215448",
+    "rightSleeve": "#215448",
+    "collar": "#143a32"
+  },
+  "referenceId": "foto",
+  "allOver": {
+    "assetId": "padrao",
+    "mode": "repeat",
+    "scale": 3
+  },
+  "layers": [
+    {
+      "id": "titulo",
+      "kind": "text",
+      "text": "LUZ",
+      "font": "sans",
+      "color": "#ffda89",
+      "panel": "front",
+      "x": 0.5,
+      "y": 0.33,
+      "width": 0.52,
+      "height": 0.18,
+      "rotation": 0,
+      "opacity": 1,
+      "visible": true
+    },
+    {
+      "id": "logo",
+      "panel": "leftSleeve",
+      "x": 0.5,
+      "y": 0.33,
+      "width": 0.52,
+      "height": 0.18,
+      "rotation": 0,
+      "opacity": 1,
+      "visible": true,
+      "kind": "image",
+      "assetId": "simbolo"
+    }
+  ]
+}

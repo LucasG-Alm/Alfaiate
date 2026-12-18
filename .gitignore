@@ -1,0 +1,24 @@
+# Política inicial de publicação por inclusão explícita
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/contracts/
+/contracts/*
+!/contracts/project.schema.json
+!/contracts/check.cjs
+!/contracts/examples/
+/contracts/examples/*
+!/contracts/examples/luz.json
+!/contracts/examples/invalido.json
+!/contracts/examples/misto.json
+!/web/
+!/api/
+!/package.json
+!/package-lock.json
+node_modules/
+dist/
+.env*
+*.sqlite*
+*.db
+*.log
