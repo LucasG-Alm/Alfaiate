@@ -1,8 +1,11 @@
 const fs = require("node:fs");
 const read = (file) => fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "");
-const models = Array.from({ length: 14 }, (_, k) =>
-  JSON.parse(read("local/five" + k + ".json")),
-);
+const models = Array.from({ length: 14 }, (_, k) => ({
+  ...JSON.parse(read("local/five" + k + ".json")),
+  shirtMask:
+    "data:image/png;base64," +
+    fs.readFileSync("local/shirt" + k + ".png").toString("base64"),
+}));
 const html = read("provador.html")
   .replace("THREE_JS", () => read("node_modules/three/build/three.min.js"))
   .replace(

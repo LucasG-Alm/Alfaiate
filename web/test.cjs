@@ -27,6 +27,12 @@ const assert = require("node:assert/strict"),
     });
 
     p.setDefaultTimeout(6000);
+    await p.fill("#shirtColor", "#da4664");
+    assert.equal(await p.evaluate(() => shirtColor.value.getHexString()), "da4664");
+    await p.locator("#originalColor").check();
+    assert.equal(await p.evaluate(() => useShirtColor.value), 0);
+    await p.locator("#originalColor").uncheck();
+    assert.equal(await p.evaluate(() => useShirtColor.value), 1);
     await p.screenshot({ path: "dist/exemplo.jpg", quality: 92 });
     const sample = await p.evaluate(() => {
       const c = document.createElement("canvas");
@@ -71,6 +77,7 @@ const assert = require("node:assert/strict"),
     await p.waitForFunction(
       () => document.querySelector("h1").textContent === "art.jpg",
     );
+    assert.equal(await p.evaluate(() => shirtColor.value.getHexString()), "da4664");
     await p.click("#reset");
     await p.click("#next");
     await p.waitForFunction(() => views[0].k === 9);
@@ -78,6 +85,7 @@ const assert = require("node:assert/strict"),
       await p.evaluate(() => [views[0].k, custom.value]),
       [9, 1],
     );
+    assert.equal(await p.evaluate(() => shirtColor.value.getHexString()), "da4664");
     console.log("Provador OK");
   } finally {
     await browser.close();

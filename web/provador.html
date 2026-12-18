@@ -293,15 +293,59 @@
     </div>
   </div>
   <div id="status">Carregando os três modelos…</div>
+  <style>
+    .shirt-color {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    #shirtColor {
+      width: 32px;
+      height: 28px;
+      padding: 1px;
+      border: 1px solid #b7c2d5;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #fff;
+    }
+    #sizes .shirt-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: inherit;
+    }
+    .shirt-option input {
+      width: auto;
+    }
+    #portraitControls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    #sizes {
+      column-gap: 16px;
+    }
+  </style>
   <div id="sizes">
-    <strong>Camisa</strong
-    ><select aria-label="Tamanho" id="filter">
-      <option value="">Todos os tamanhos</option>
-      <option>P</option>
-      <option>M</option>
-      <option>G</option>
-      <option>GG</option></select
-    ><button id="assign">Vincular modelos</button><span id="note"></span>
+    <label class="shirt-color" for="shirtColor"
+      >Cor da camisa <input id="shirtColor" type="color" value="#252934"
+    /></label>
+    <label class="shirt-option"
+      ><input type="checkbox" id="originalColor" /> Cor original</label
+    >
+    <div id="portraitControls">
+      <strong>Camisa</strong
+      ><select aria-label="Tamanho" id="filter">
+        <option value="">Todos os tamanhos</option>
+        <option>P</option>
+        <option>M</option>
+        <option>G</option>
+        <option>GG</option></select
+      ><button id="assign">Vincular modelos</button>
+    </div>
+    <span id="note"></span>
   </div>
   <dialog id="grade" style="border: 0; border-radius: 18px">
     <h2>Grade de referência</h2>
@@ -393,8 +437,8 @@
   </nav>
   <footer>
     <span
-      >Arraste a pessoa para girar · Use ↗ para ampliar · Projeção frontal
-      sobre a roupa original</span
+      >Arraste a pessoa para girar · Use ↗ para ampliar · Estampa frontal · Uma
+      cor para todos os modelos</span
     >
     <details>
       <summary>Modelos e créditos</summary>
@@ -448,6 +492,9 @@
       [0.014, 0.207, 0.239, 0.292, 0],
       [0.001, 0.194, 0.214, 0.292, 0],
     ];
+    const shirtColor = { value: new T.Color("#252934") };
+    const useShirtColor = { value: 1 };
+    const lightShirt = { value: 0 };
     const custom = { value: 0 },
       side = { value: 0 };
     let print,
@@ -590,7 +637,12 @@
         enabled = { value: 1 };
       let mats = await Promise.all(
         model.mats.map(async (m, i) => {
-          let t = m.pic ? await texture(m.pic) : null;
+          const [t, mask] = await Promise.all([
+            texture(m.pic),
+            texture(model.shirtMask),
+          ]);
+          mask.colorSpace = T.NoColorSpace;
+          mask.anisotropy = 4;
           let mat = new T.MeshStandardMaterial({
             map: t,
             roughness: 0.91,
@@ -599,9 +651,17 @@
             alphaTest: 0.38,
             transparent: m.name === "glasses",
           });
+          mat.addEventListener("dispose", () => {
+            t.dispose();
+            mask.dispose();
+          });
           mat.onBeforeCompile = (q) => {
             Object.assign(q.uniforms, {
               custom,
+              shirtColor,
+              useShirtColor,
+              lightShirt,
+              shirtMask: { value: mask },
               side,
               print: { value: print },
               sizeP: size,
@@ -610,7 +670,8 @@
               ctr: { value: new T.Vector2(cx, cy) },
               widthP: { value: aw },
               which: { value: [8, 9, 10, 12, 13].includes(k) ? 1 : 0 },
-              mint: { value: +(k === 9) },
+              darkOriginal: { value: +[0, 11].includes(k) },
+              patternOriginal: { value: +[10, 13].includes(k) },
               depth: { value: z },
             });
             q.vertexShader =
@@ -620,15 +681,24 @@
                 "#include <begin_vertex>\nlocalP=position;tee=1.;",
               );
             q.fragmentShader =
-              "varying float tee; varying vec3 localP; uniform sampler2D print; uniform float custom,side,mint,depth,sizeP,up,enabled,which,widthP;uniform vec2 ctr;\n" +
+              "varying float tee; varying vec3 localP; uniform sampler2D print, shirtMask; uniform vec3 shirtColor; uniform float useShirtColor, lightShirt; uniform float custom,side,darkOriginal,patternOriginal,depth,sizeP,up,enabled,which,widthP;uniform vec2 ctr;\n" +
               q.fragmentShader.replace(
                 "#include <map_fragment>",
                 `#include <map_fragment>
  vec3 p=localP;
+ float garment = smoothstep(.26,.63,texture2D(shirtMask,vMapUv).r);
+ vec3 sourceColor = diffuseColor.rgb;
+ float tone = dot(sourceColor, vec3(.2126,.7152,.0722));
+ float textureShade = mix(.82,1.12,sqrt(clamp(tone,0.,1.)));
+ // Retain shape lighting without carrying a contrasting stripe or logo into the new color.
+ textureShade = mix(textureShade,.98,patternOriginal * .86);
+ float warmTone = sourceColor.r - sourceColor.b;
+ garment *= 1. - darkOriginal * smoothstep(.015,.05,warmTone);
+ diffuseColor.rgb = mix(sourceColor, shirtColor * textureShade, garment * useShirtColor);
 
  vec2 st=(p.xy-ctr)/widthP; st.x-=side*.17;st.y-=up*.122;st/=sizeP;st=st*vec2(1.,-1.35135)+vec2(.496,.477);
  if((which!=1.||tee>.5)&&enabled>.5 && p.z>depth+.012 && min(st.x,st.y)>0. && max(st.x,st.y)<1.){
- vec4 art=texture2D(print,st);vec3 pic=art.rgb;float ink=custom>.5?art.a:smoothstep(.036,.135,max(pic.r,pic.b));if(mint>.5)ink*=smoothstep(.08,.31,diffuseColor.g);if(which>.5&&custom<.5)pic=mix(vec3(.005,.012,.04),pic,smoothstep(.04,.22,pic.b-pic.r));diffuseColor.rgb=mix(diffuseColor.rgb,pic,ink);}
+ vec4 art=texture2D(print,st);vec3 pic=art.rgb;float ink=custom>.5?art.a:smoothstep(.036,.135,max(pic.r,pic.b));ink *= garment;if(custom<.5 && mix(which, lightShirt, useShirtColor)>.5)pic=mix(vec3(.005,.012,.04),pic,smoothstep(.04,.22,pic.b-pic.r));diffuseColor.rgb=mix(diffuseColor.rgb,pic,ink);}
  `,
               );
           };
@@ -637,7 +707,6 @@
       );
       if (card.rev !== rev) {
         mats.forEach((m) => {
-          m.map.dispose();
           m.dispose();
         });
         return;
@@ -645,7 +714,6 @@
       if (old)
         old.s.traverse((o) => {
           if (o.isMesh) {
-            o.material.map.dispose();
             o.material.dispose();
             o.geometry.dispose();
           }
@@ -734,6 +802,14 @@
     }
     const angles = [0, 0.72, Math.PI / 2, Math.PI];
     function draw() {
+      shirtColor.value.set($("#shirtColor").value);
+      useShirtColor.value = Number(!$("#originalColor").checked);
+      lightShirt.value = Number(
+        shirtColor.value.r * 0.2126 +
+          shirtColor.value.g * 0.7152 +
+          shirtColor.value.b * 0.0722 >
+          0.38,
+      );
       side.value = +$("#side").value;
       all("#angles button").forEach((b, i) =>
         b.classList.toggle("on", Math.cos(yaw - angles[i]) > 0.999),
@@ -797,7 +873,7 @@
       stop();
       yaw = pitch = 0;
       printing = true;
-      all("input").forEach((x) => (x.value = x.defaultValue));
+      all('input[type="range"]').forEach((x) => (x.value = x.defaultValue));
       focusOne(-1);
     };
     $("#save").onclick = () => {
