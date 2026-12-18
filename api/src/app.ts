@@ -1,4 +1,5 @@
 import Fastify, { type FastifyError, type FastifyReply } from 'fastify'
+import { openDatabase } from './db.ts'
 import { ApiError } from './errors.ts'
 
 const httpErrors: Record<number, [code: string, message: string]> = {
@@ -10,9 +11,11 @@ const httpErrors: Record<number, [code: string, message: string]> = {
 const notFound = (_req: unknown, reply: FastifyReply) =>
   reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Endereço não encontrado.' } })
 
-export function buildApp() {
+export function buildApp({ dbPath }: { dbPath: string }) {
+  const db = openDatabase(dbPath)
   // URL malformada não passa pelo setErrorHandler, só por frameworkErrors.
   const app = Fastify({ bodyLimit: 1024 * 1024, frameworkErrors: (_error, req, reply) => notFound(req, reply as FastifyReply) })
+  app.addHook('onClose', async () => db.close())
   app.removeContentTypeParser('text/plain')
 
   app.setErrorHandler((error: FastifyError | ApiError, _req, reply) => {

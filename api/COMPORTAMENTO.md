@@ -17,3 +17,16 @@ Cada regra tem um ID citado no teste que a cobre. O formato dos dados está em `
 | R-API-009 | Rota inexistente ou endereço malformado dá 404 `NOT_FOUND`. |
 | R-API-010 | Falha inesperada dá 500 `STORAGE_ERROR`, sem caminho de arquivo nem pilha na resposta. |
 | R-API-011 | O erro de uma camada inválida aponta o campo errado daquela camada, seja ela de texto ou de imagem. |
+
+## Banco (B02)
+
+| ID | Regra |
+|---|---|
+| R-BD-001 | Na primeira abertura, o banco e a pasta dele são criados, com as tabelas `projects` e `assets`. |
+| R-BD-002 | Fechar e abrir de novo mantém os dados, com acentos e bytes de imagem intactos. |
+| R-BD-003 | Banco de versão mais nova que o programa é recusado, e o arquivo não é alterado. |
+| R-BD-004 | Migração que falha no meio é desfeita por inteiro. |
+| R-BD-005 | Nenhuma coluna aceita valor vazio (`NULL`). |
+| R-BD-006 | Arquivo que não é um banco SQLite é recusado, e não é alterado. |
+| R-BD-007 | O banco padrão é `dados/alfaiate.sqlite`, na raiz do projeto. |
+| R-BD-008 | Encerrar a API fecha o banco e libera o arquivo. |

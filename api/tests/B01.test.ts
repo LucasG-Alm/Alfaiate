@@ -8,7 +8,7 @@ const example = (name: string) => JSON.parse(readFileSync(url(name), 'utf8'))
 
 let app: ReturnType<typeof buildApp>
 beforeEach(() => {
-  app = buildApp()
+  app = buildApp({ dbPath: ':memory:' })
   // Rotas só de teste: exercitam validação e erros por HTTP antes de existir POST /projects (B03).
   app.post('/probe', async (req) => validateDocument(req.body))
   app.get('/boom', async () => { throw new Error('falha em C:\\segredo\\data.sqlite') })
