@@ -476,22 +476,7 @@
       t.anisotropy = 4;
       return t;
     };
-    const config = [
-      [-0.033, 0.21, 0.26, 0.292, 0],
-      [-0.026, 0.207, 0.218, 0.292, 0],
-      [-0.052, 0.209, 0.239, 0.292, 0],
-      [-0.046, 0.205, 0.209, 0.292, 0],
-      [-0.006, 0.207, 0.239, 0.292, 0.036],
-      [-0.054, 0.211, 0.209, 0.292, 0],
-      [-0.001, 0.21, 0.236, 0.292, 0],
-      [-0.037, 0.21, 0.235, 0.292, 0],
-      [0.01, 0.207, 0.239, 0.292, 0.05],
-      [-0.028, 0.183, 0.206, 0.292, 0],
-      [0.039, 0.204, 0.188, 0.292, 0],
-      [0.017, 0.215, 0.239, 0.292, -0.03],
-      [0.014, 0.207, 0.239, 0.292, 0],
-      [0.001, 0.194, 0.214, 0.292, 0],
-    ];
+    const config = PLACEMENTS;
     const shirtColor = { value: new T.Color("#252934") };
     const useShirtColor = { value: 1 };
     const lightShirt = { value: 0 };
@@ -620,7 +605,7 @@
         pivot = new T.Group();
       s.add(pivot);
       pivot.add(root);
-      let [cx, cy, aw, h, z] = config[k];
+      let [cx, cy, aw, h, z, left, right] = config[k];
       root.position.set(-cx, -0.232, -z);
       s.add(new T.HemisphereLight(0xffffff, 0xe8e3dc, 1.65));
       for (let [x, y, w, p] of [
@@ -669,23 +654,24 @@
               enabled,
               ctr: { value: new T.Vector2(cx, cy) },
               widthP: { value: aw },
+              chest: {value: new T.Vector2(left,right)},
               which: { value: [8, 9, 10, 12, 13].includes(k) ? 1 : 0 },
               darkOriginal: { value: +[0, 11].includes(k) },
               patternOriginal: { value: +[10, 13].includes(k) },
               depth: { value: z },
             });
             q.vertexShader =
-              "varying float tee; varying vec3 localP;\n" +
+              "attribute vec2 printOffset; varying vec3 fabric; varying float bodyX;\n" +
               q.vertexShader.replace(
                 "#include <begin_vertex>",
-                "#include <begin_vertex>\nlocalP=position;tee=1.;",
+                "#include <begin_vertex>\nfabric=vec3(position.xy + printOffset, position.z); bodyX=position.x;",
               );
             q.fragmentShader =
-              "varying float tee; varying vec3 localP; uniform sampler2D print, shirtMask; uniform vec3 shirtColor; uniform float useShirtColor, lightShirt; uniform float custom,side,darkOriginal,patternOriginal,depth,sizeP,up,enabled,which,widthP;uniform vec2 ctr;\n" +
+              "varying vec3 fabric; varying float bodyX; uniform sampler2D print, shirtMask; uniform vec3 shirtColor; uniform float useShirtColor, lightShirt; uniform float custom,side,darkOriginal,patternOriginal,depth,sizeP,up,enabled,which,widthP;uniform vec2 ctr, chest;\n" +
               q.fragmentShader.replace(
                 "#include <map_fragment>",
                 `#include <map_fragment>
- vec3 p=localP;
+ vec3 p=fabric;
  float garment = smoothstep(.26,.63,texture2D(shirtMask,vMapUv).r);
  vec3 sourceColor = diffuseColor.rgb;
  float tone = dot(sourceColor, vec3(.2126,.7152,.0722));
@@ -696,9 +682,28 @@
  garment *= 1. - darkOriginal * smoothstep(.015,.05,warmTone);
  diffuseColor.rgb = mix(sourceColor, shirtColor * textureShade, garment * useShirtColor);
 
- vec2 st=(p.xy-ctr)/widthP; st.x-=side*.17;st.y-=up*.122;st/=sizeP;st=st*vec2(1.,-1.35135)+vec2(.496,.477);
- if((which!=1.||tee>.5)&&enabled>.5 && p.z>depth+.012 && min(st.x,st.y)>0. && max(st.x,st.y)<1.){
- vec4 art=texture2D(print,st);vec3 pic=art.rgb;float ink=custom>.5?art.a:smoothstep(.036,.135,max(pic.r,pic.b));ink *= garment;if(custom<.5 && mix(which, lightShirt, useShirtColor)>.5)pic=mix(vec3(.005,.012,.04),pic,smoothstep(.04,.22,pic.b-pic.r));diffuseColor.rgb=mix(diffuseColor.rgb,pic,ink);}
+ // The print follows the fitted cloth coordinates. Retain local contrast
+ // from the scan where fine folds are present only in the color map.
+ // Measured distances to the armholes at the chest. Allow extra
+ // width at the waist, where the fabric wraps around the torso.
+ float lateral = bodyX-ctr.x;
+ float limit = lateral<0. ? chest.x : chest.y;
+ limit += .013*(1.-smoothstep(.13,.22,p.y));
+ float panel = 1.-smoothstep(limit-.002,limit+.003,abs(lateral));
+ vec2 st=(p.xy-ctr)/(widthP*.94) - vec2(side*.17,up*.122);
+ st=st/sizeP*vec2(1.,-1.35135)+vec2(.496,.477);
+ vec3 neighborhood=texture2D(map,vMapUv,3.0).rgb;
+ float averageTone=dot(neighborhood,vec3(.2126,.7152,.0722));
+ float relief=clamp((tone+.008)/(averageTone+.008),.42,1.24);
+ float shading=mix(1.,sqrt(relief),.88*(1.-patternOriginal));
+ if(enabled>.5 && p.z>depth-.006 && min(st.x,st.y)>0. && max(st.x,st.y)<1.){
+   vec4 art=texture2D(print,st);
+   vec3 pic=art.rgb;
+   float ink=custom>.5?art.a:smoothstep(.036,.135,max(pic.r,pic.b));
+   if(custom<.5 && mix(which,lightShirt,useShirtColor)>.5)
+     pic=mix(vec3(.005,.012,.04),pic,smoothstep(.04,.22,pic.b-pic.r));
+   diffuseColor.rgb=mix(diffuseColor.rgb,pic*shading,ink*garment*panel*smoothstep(depth-.006,depth+.006,p.z));
+ }
  `,
               );
           };
@@ -741,6 +746,9 @@
             u[j * 2 + l] = d.getUint16(j * 16 + 10 + 2 * l, true);
         }
         g.setAttribute("position", new T.BufferAttribute(p, 3));
+        const offsets = new Int16Array(read(o.printOffset).buffer);
+        const fabricOffset = Float32Array.from(offsets, n => n / 100000);
+        g.setAttribute("printOffset", new T.BufferAttribute(fabricOffset, 2));
         g.setAttribute("normal", new T.BufferAttribute(n, 3, true));
         g.setAttribute("uv", new T.BufferAttribute(u, 2, true));
         g.setIndex(new T.BufferAttribute(new Uint32Array(idx.buffer), 1));
