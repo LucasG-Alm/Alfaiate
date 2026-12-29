@@ -28,3 +28,5 @@ Cada regra tem um ID citado no teste que a verifica.
 - **R-PNL-018** · Salvar prova gera um arquivo único com as artes, posições, cor, Fixa ou Proporcional, tamanhos, medidas e modelos. Abrir prova, pelo botão ou soltando o arquivo, devolve a mesma imagem, sem precisar das artes de origem. Os tamanhos e medidas da prova valem para a tela aberta e não substituem os guardados no navegador.
 - **R-PNL-019** · Prova inválida ou de versão desconhecida gera aviso e não altera nada.
 - **R-PNL-020** · Abrir uma prova com mudanças não salvas pede confirmação. Cancelar mantém tudo.
+- **R-PNL-021** · Ctrl+Z desfaz e Ctrl+Y ou Ctrl+Shift+Z refaz, também pelos botões. Vale para artes, posição, cor, Cor original e Fixa ou Proporcional. Um arraste conta como um passo. Abrir uma prova recomeça o histórico.
+- **R-PNL-022** · Fechar a página com mudanças não salvas pede confirmação. Trocar as pessoas da tela não conta como mudança.

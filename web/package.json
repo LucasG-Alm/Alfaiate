@@ -6,7 +6,8 @@
     "test": "node test.cjs",
     "test:centro": "node test-centro.cjs",
     "test:painel": "node test-painel.cjs",
-    "test:prova": "node test-prova.cjs"
+    "test:prova": "node test-prova.cjs",
+    "test:acabamento": "node test-acabamento.cjs"
   },
   "dependencies": {
     "three": "0.160.0",

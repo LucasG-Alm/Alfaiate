@@ -38,7 +38,7 @@ dialog{border:0;border-radius:18px;max-width:95%;max-height:90vh}dialog::backdro
 </style>
 <header><b class="logo">Alfaiate<i>.</i></b>
 <div class="bar"><label>Cor da camisa <input type="color" id="cor" value="#252934"></label><label><input type="checkbox" id="orig"> Cor original</label>
-<input id="file" type="file" hidden accept="image/png,image/jpeg,image/webp"><button class="pri" id="load">＋ Colocar arte: <span id="onde">frente</span></button><input id="fileProva" type="file" hidden accept=".json,application/json"><button id="abreProva">Abrir prova</button><button class="sec" id="salvaProva">Salvar prova</button><button class="sec" id="save">Salvar PNG ↓</button></div></header>
+<input id="file" type="file" hidden accept="image/png,image/jpeg,image/webp"><button class="pri" id="load">＋ Colocar arte: <span id="onde">frente</span></button><input id="fileProva" type="file" hidden accept=".json,application/json"><button id="desfaz" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled>↶</button><button id="refaz" title="Refazer (Ctrl+Y)" aria-label="Refazer" disabled>↷</button><button id="abreProva">Abrir prova</button><button class="sec" id="salvaProva">Salvar prova</button><button class="sec" id="save">Salvar PNG ↓</button></div></header>
 <main>
 <section><div class="bar"><div class="seg" id="abas"><button class="aba">Arte A</button><button class="aba">Arte B</button><button class="aba">Arte C</button></div><button id="copia" title="Copia a proposta aberta para a próxima vazia">Duplicar</button><span class="sp"></span>
 <button id="regua" class="lig">Réguas</button><div class="seg" title="Fixa: mesmos cm em todos os tamanhos. Proporcional: acompanha a largura da camisa."><button id="fixa" class="on">Fixa</button><button id="prop">Proporcional</button></div></div>
@@ -169,14 +169,15 @@ todos('.aba').forEach((b,i)=>b.onclick=()=>{ativa=i;sel=-1;if(modo!=='artes')car
 $('#copia').onclick=()=>{const i=props.findIndex(p=>!p.artes.length);props[i].artes=artes().map(a=>({...a}));todos('.aba')[i].click()};
 // ---- artes. Corta a margem transparente: a medida em cm vale para o que aparece
 const imagem=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>no(Error('Não consegui ler essa imagem. Tente outro arquivo.'));i.src=s});
+let serie=0;
 async function poe(src,p,o={}){const im=await imagem(src),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);
  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,c.width,c.height);const id=g.getImageData(0,0,c.width,c.height),d=id.data;
  if(o.fundo){for(let i=0;i<d.length;i+=4)d[i+3]=Math.min(1,Math.max(0,(Math.max(d[i],d[i+2])-55)/45))*255;g.putImageData(id,0,0)}
  let a=c.width,b=c.height,x=-1,y=-1;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>10){a=Math.min(a,i);x=Math.max(x,i);b=Math.min(b,j);y=Math.max(y,j)}
  if(x<0)throw Error('Essa imagem está vazia.');const r=document.createElement('canvas');r.width=x-a+1;r.height=y-b+1;r.getContext('2d').drawImage(c,-a,-b);
- const m=PECAS[p].m,asp=r.width/r.height,w=o.w??Math.max(1,Math.min(m?9:30,(m?12:40)*asp));artes().push({p,x:o.x??0,y:o.y??(m?-8:8+w/asp/2),w,r:0,asp,img:r,src:r.toDataURL()});sel=artes().length-1;alvo=p}
+ const m=PECAS[p].m,asp=r.width/r.height,w=o.w??Math.max(1,Math.min(m?9:30,(m?12:40)*asp));artes().push({p,n:++serie,x:o.x??0,y:o.y??(m?-8:8+w/asp/2),w,r:0,asp,img:r,src:r.toDataURL()});sel=artes().length-1;alvo=p}
 $('#load').onclick=()=>$('#file').click();
-async function abre(f){if(!f)return;if(/\.json$/i.test(f.name))return abreProva(f);try{if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>10485760)throw Error('Use PNG, JPEG ou WebP de até 10 MB.');const u=URL.createObjectURL(f);try{await poe(u,alvo)}finally{URL.revokeObjectURL(u)}vai(PECAS[alvo].v);tudo()}catch(e){$('#info').textContent=e.message}}
+async function abre(f){if(!f)return;if(/\.json$/i.test(f.name))return abreProva(f);try{if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>10485760)throw Error('Use PNG, JPEG ou WebP de até 10 MB.');const u=URL.createObjectURL(f);try{await poe(u,alvo)}finally{URL.revokeObjectURL(u)}vai(PECAS[alvo].v);tudo();registra()}catch(e){$('#info').textContent=e.message}}
 $('#file').onchange=e=>{abre(e.target.files[0]);e.target.value=''};ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();if(!window.pronto)return;const p=e.target.dataset?.p;if(p)alvo=p;abre(e.dataTransfer.files[0])};
 // ---- 3D
 const corU={value:new T.Color(cor)},origU={value:0},cards=[],cache={},ANG=[0,.72,1.45,-1.45,Math.PI];let yaw=0,pitch=0,meta=null,quadro=0,girando=false,modo='livre',volta=null,pagina=0,ultimaExport=null;
@@ -237,10 +238,24 @@ $('#save').onclick=()=>{desenha3d();const n=cards.length,col=n<4?n:n===4?2:3,w=M
   const t=`${M.title}, ${M.author.split(' (')[0]}, adaptado. CC BY 4.0`;cred.push(t);g.fillStyle='#5b6373';g.font='13px Segoe UI';g.fillText(t,x+12,y+h+44,w-24);g.fillText(M.source,x+12,y+h+62,w-24)});
  ultimaExport={w:c.width,h:c.height,creditos:cred};c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Alfaiate.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)})};
 // ---- prova: um arquivo com tudo, sem servidor
-let salvo='';
+// ---- histórico: um passo por gesto terminado (soltar, clicar, confirmar campo)
+let passos=[],passo=-1,salvo='';
+const edicao=()=>JSON.stringify([props.map(q=>q.artes.map(({p,x,y,w,r,n})=>[p,x,y,w,r,n])),cor,origU.value,proporcional]);
+const chave=()=>edicao()+JSON.stringify([larguras,medido,manual]);
+const botoes=()=>{$('#desfaz').disabled=passo<1;$('#refaz').disabled=passo>=passos.length-1};
+function registra(){if(arr||passo<0)return;const k=edicao();if(k===passos[passo].k)return;passos.length=passo+1;passos.push({k,ativa,artes:props.map(q=>q.artes.map(a=>({...a}))),cor,orig:origU.value,prop:proporcional});if(passos.length>100)passos.shift();passo=passos.length-1;botoes()}
+function zera(){passos=[{k:edicao(),ativa,artes:props.map(q=>q.artes.map(a=>({...a}))),cor,orig:origU.value,prop:proporcional}];passo=0;salvo=chave();botoes()}
+function anda(d){if(arr||!window.pronto||passo<0)return;document.activeElement?.blur();registra();const q=passos[passo+d];if(!q)return;const onde=(d<0?passos[passo]:q).ativa;passo+=d;
+ props.forEach((p,i)=>p.artes=q.artes[i].map(a=>({...a})));cor=q.cor;$('#cor').value=cor;corU.value.set(cor);origU.value=q.orig;$('#orig').checked=!!q.orig;proporcional=q.prop;ativa=onde;sel=-1;
+ props.forEach(p=>pinta(p));if(modo!=='artes')cards.forEach(c=>usa(c,ativa));desenha();rotula();botoes()}
+$('#desfaz').onclick=()=>anda(-1);$('#refaz').onclick=()=>anda(1);
+for(const t of['pointerup','click','change'])addEventListener(t,registra);
+addEventListener('keyup',e=>{if(e.target===document.body)registra()});
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||$('#dlg').open)return;const k=e.key.toLowerCase();if(k==='z'||k==='y'){e.preventDefault();anda(k==='y'||e.shiftKey?1:-1)}});
+onbeforeunload=e=>{if(passo>=0&&chave()!==salvo)e.preventDefault()};
 function estado(){const imagens=[],idx=s=>{let i=imagens.indexOf(s);if(i<0)i=imagens.push(s)-1;return i};
  return JSON.stringify({app:'alfaiate',versao:1,propostas:props.map(q=>q.artes.map(({p,x,y,w,r,src})=>({p,x,y,w,r,i:idx(src)}))),imagens,cor,original:!!origU.value,proporcional,larguras,medido,tamanhos:manual,modelos:modo==='livre'?cards.map(c=>c.k):volta,ativa})}
-$('#salvaProva').onclick=()=>{if(!window.pronto)return;salvo=estado();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([salvo],{type:'application/json'}));a.download='Alfaiate-prova.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('#info').textContent='Prova enviada para os downloads. Guarde o arquivo: ele leva as artes junto.'};
+$('#salvaProva').onclick=()=>{if(!window.pronto)return;const txt=estado();salvo=chave();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='Alfaiate-prova.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('#info').textContent='Prova enviada para os downloads. Guarde o arquivo: ele leva as artes junto.'};
 // confere e carrega tudo antes de mexer na tela: arquivo ruim não altera nada
 async function leProva(txt){let d;try{d=JSON.parse(txt)}catch{}const ruim=()=>{throw Error('Esse arquivo não é uma prova válida do Alfaiate.')},num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,bool=v=>typeof v==='boolean',lista=(v,a,b)=>Array.isArray(v)&&v.length>=a&&v.length<=b,modelo=k=>Number.isInteger(k)&&k>=0&&k<NOMES.length;
  if(d?.app!=='alfaiate')ruim();if(d.versao!==1)throw Error('Essa prova é de outra versão do Alfaiate.');
@@ -250,11 +265,11 @@ async function leProva(txt){let d;try{d=JSON.parse(txt)}catch{}const ruim=()=>{t
   ||!d.tamanhos||typeof d.tamanhos!=='object'||!Object.entries(d.tamanhos).every(([k,t])=>modelo(+k)&&TAM.includes(t))||!lista(d.modelos,1,6)||!d.modelos.every(modelo)||![0,1,2].includes(d.ativa))ruim();
  try{d.imagens=await Promise.all(d.imagens.map(async src=>({src,img:await imagem(src)})))}catch{ruim()}return d}
 async function abreProva(f){if(!f||!window.pronto)return;try{if(f.size>209715200)throw Error('Essa prova é grande demais.');const d=await leProva(await f.text());
- if(estado()!==salvo&&!confirm('Há mudanças que não foram salvas. Abrir a outra prova mesmo assim?'))return;
- props.forEach((q,i)=>q.artes=d.propostas[i].map(({p,x,y,w,r,i})=>{const{src,img}=d.imagens[i];return{p,x,y,w,r,asp:img.width/img.height,img,src}}));
+ if(chave()!==salvo&&!confirm('Há mudanças que não foram salvas. Abrir a outra prova mesmo assim?'))return;
+ props.forEach((q,i)=>q.artes=d.propostas[i].map(({p,x,y,w,r,i})=>{const{src,img}=d.imagens[i];return{p,x,y,w,r,n:++serie,asp:img.width/img.height,img,src}}));
  cor=d.cor;$('#cor').value=cor;corU.value.set(cor);origU.value=+d.original;$('#orig').checked=d.original;proporcional=d.proporcional;larguras=d.larguras;medido=d.medido;for(const k in manual)delete manual[k];Object.assign(manual,d.tamanhos);
- ativa=d.ativa;sel=-1;alvo='frente';modo='livre';props.forEach(q=>pinta(q));desenha();await mostra(d.modelos);salvo=estado();$('#info').textContent='Prova aberta.'}catch(e){$('#info').textContent='Não abri a prova. '+e.message}}
+ ativa=d.ativa;sel=-1;alvo='frente';modo='livre';props.forEach(q=>pinta(q));desenha();await mostra(d.modelos);zera();$('#info').textContent='Prova aberta.'}catch(e){$('#info').textContent='Não abri a prova. '+e.message}}
 $('#abreProva').onclick=()=>$('#fileProva').click();$('#fileProva').onchange=e=>{abreProva(e.target.files[0]);e.target.value=''};
 (async()=>{await MeshoptDecoder.ready;for(const M of MODELOS){const a=document.createElement('a');a.href=M.meta.source;a.target='_blank';a.textContent=M.meta.title;$('#cred').append(a,' · ')}$('#cred').append('restore50, CC BY 4.0, adaptados.');
- await poe(EX,'frente',{fundo:1});pinta();await mostra(ORDEM.slice(0,3));tudo();salvo=estado()})().catch(e=>{$('#info').textContent='Não consegui iniciar o 3D. '+e.message;console.error(e)});
+ await poe(EX,'frente',{fundo:1});pinta();await mostra(ORDEM.slice(0,3));tudo();zera()})().catch(e=>{$('#info').textContent='Não consegui iniciar o 3D. '+e.message;console.error(e)});
 </script></html>
