@@ -30,3 +30,9 @@ Cada regra tem um ID citado no teste que a verifica.
 - **R-PNL-020** · Abrir uma prova com mudanças não salvas pede confirmação. Cancelar mantém tudo.
 - **R-PNL-021** · Ctrl+Z desfaz e Ctrl+Y ou Ctrl+Shift+Z refaz, também pelos botões. Vale para artes, posição, cor, Cor original e Fixa ou Proporcional. Um arraste conta como um passo. Abrir uma prova recomeça o histórico.
 - **R-PNL-022** · Fechar a página com mudanças não salvas pede confirmação. Trocar as pessoas da tela não conta como mudança.
+- **R-PNL-023** · A prova tem nome, editável no topo. O nome vai dentro da prova e vira o nome dos arquivos salvos. Prova antiga, sem nome, continua abrindo.
+- **R-PNL-024** · Os ajustes da arte (largura, giro, distâncias, centralizar e tirar) só aparecem com uma arte selecionada. O desenho não muda de lugar quando eles aparecem.
+- **R-PNL-025** · Cada pessoa tem uma etiqueta só, com nome e tamanho, abaixo da imagem, sem cobrir a roupa.
+- **R-PNL-026** · Enquanto carrega, uma tela de abertura mostra quantas pessoas já estão prontas. Se o 3D não funcionar, ela explica o que fazer.
+- **R-PNL-027** · Em 1366×768, 1600×900 e 1920×1080 tudo cabe na janela, sem rolagem e sem controle cortado.
+- **R-PNL-028** · Pessoas, P a GG e Artes são três modos de um seletor. Pessoas devolve as que estavam antes.

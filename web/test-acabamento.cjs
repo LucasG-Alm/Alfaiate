@@ -7,7 +7,7 @@ const abre = async (b, viewport = { width: 1600, height: 900 }) => {
   const p = await (await b.newContext({ viewport })).newPage();
   p.erros = []; p.on("pageerror", (e) => p.erros.push(e)); p.setDefaultTimeout(15000);
   p.avisos = []; p.on("dialog", (d) => { p.avisos.push(d.type()); return d.accept(); });
-  await p.goto(pagina); await p.waitForFunction(() => window.pronto && artes().length === 1, null, { timeout: 40000 });
+  await p.goto(pagina, { timeout: 40000 }); await p.waitForFunction(() => window.pronto && artes().length === 1, null, { timeout: 40000 });
   return p;
 };
 
@@ -48,11 +48,58 @@ async function fechar(b) {
   await new Promise((r) => setTimeout(r, 600)); A.deepEqual(q.avisos, ["beforeunload"]); ok("R-PNL-022");
 }
 
-const partes = { historico, fechar };
+async function nome(b) {
+  const p = await abre(b); await p.fill("#nome", "Culto: jovens/2027"); await p.keyboard.press("Tab");
+  const baixa = async (s) => { const [d] = await Promise.all([p.waitForEvent("download"), p.click(s)]); return d; };
+  const prova = await baixa("#salvaProva"); A.equal(prova.suggestedFilename(), "Culto jovens 2027.json"); await prova.saveAs("dist/teste-nome.json");
+  A.equal((await baixa("#save")).suggestedFilename(), "Culto jovens 2027.png");
+  const q = await abre(b); await q.setInputFiles("#fileProva", "dist/teste-nome.json"); await q.waitForFunction(() => $("#nome").value !== ""); A.equal(await q.inputValue("#nome"), "Culto: jovens/2027");
+  const velha = JSON.parse(require("node:fs").readFileSync("dist/teste-nome.json")); delete velha.nome;
+  await q.setInputFiles("#fileProva", { name: "v.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(velha)) }); await q.waitForFunction(() => $("#nome").value === ""); ok("R-PNL-023");
+}
+
+async function telas(b) {
+  const p = await abre(b), ev = (f, a) => p.evaluate(f, a);
+  await ev(() => { sel = -1; desenha(); }); A.ok(await p.locator("#larg").isHidden()); A.ok(await p.locator("#tira").isHidden()); const y0 = await ev(() => svg.getBoundingClientRect().toJSON());
+  await ev(() => { sel = 0; desenha(); }); A.ok(await p.locator("#larg").isVisible()); A.deepEqual(await ev(() => svg.getBoundingClientRect().toJSON()), y0); ok("R-PNL-024");
+  for (let i = 0; i < 3; i++) { await p.click("#mais"); await p.waitForFunction(() => window.pronto); }
+  A.ok(await ev(() => cards.every((c) => { const v = c.cv.getBoundingClientRect(); return [...c.art.querySelectorAll("select,span,button")].every((e) => e.offsetWidth === 0 || e.getBoundingClientRect().top >= v.bottom - 1); }))); 
+  A.ok(await ev(() => cards.every((c) => /^[^·]+ · (P|M|G|GG)( estimado)?$/.test(c.art.querySelector("select").selectedOptions[0].textContent)))); A.equal(new Set(await ev(() => NOMES)).size, 14); ok("R-PNL-025");
+  for (const [width, height] of [[1366, 768], [1600, 900], [1920, 1080]]) {
+    await p.setViewportSize({ width, height }); await p.waitForTimeout(150);
+    const r = await ev(() => ({ rola: [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight], fora: [...document.querySelectorAll("button,input,select,label")].filter((e) => e.offsetWidth && !e.closest("dialog")).filter((e) => { const q = e.getBoundingClientRect(); return q.left < 0 || q.top < 0 || q.right > innerWidth + 1 || q.bottom > innerHeight + 1 || e.scrollWidth > e.clientWidth + 2 && e.tagName === "BUTTON"; }).map((e) => e.id || e.textContent), h: svg.clientHeight }));
+    A.deepEqual(await ev(() => { const v = svg.getBoundingClientRect(); return [...document.querySelectorAll(".regua text")].filter((t) => { const q = t.getBoundingClientRect(); return q.left < v.left + 2 || q.right > v.right - 2; }).map((t) => t.textContent); }), [], width + " régua cortada");
+    await p.screenshot({ path: `dist/tela-${width}.png` });
+    A.ok(r.rola[0] <= 0 && r.rola[1] <= 0, width + " rola " + r.rola); A.deepEqual(r.fora, []); A.ok(r.h > height * 0.55, width + " molde " + r.h);
+  }
+  ok("R-PNL-027"); if (p.erros.length) throw p.erros[0];
+}
+
+async function modos(b) {
+  const p = await abre(b), ks = () => p.evaluate(() => cards.map((c) => c.k)), pronto = () => p.waitForFunction(() => window.pronto);
+  await p.click("#prox"); await pronto(); const antes = await ks(); await p.click("#copia"); await p.locator(".aba").first().click();
+  for (const m of ["#ppg", "#cmpArte"]) { await p.click(m); await pronto(); A.ok(await p.locator(m).evaluate((e) => e.classList.contains("on"))); A.equal(await p.locator("#modos .on").count(), 1); }
+  await p.screenshot({ path: "dist/tela-artes.png" });
+  await p.click("#pessoas"); await pronto(); A.deepEqual(await ks(), antes); A.ok(await p.locator("#pessoas").evaluate((e) => e.classList.contains("on"))); ok("R-PNL-028");
+}
+
+async function abertura(b) {
+  const p = await (await b.newContext({ viewport: { width: 1600, height: 900 } })).newPage(); p.setDefaultTimeout(40000);
+  await p.addInitScript(() => { window.textos = []; new MutationObserver(() => { const t = document.querySelector("#abertura p")?.textContent; if (t && t !== window.textos.at(-1)) window.textos.push(t); }).observe(document, { subtree: true, childList: true, characterData: true }); });
+  await p.goto(pagina, { waitUntil: "commit" }); await p.waitForSelector("#abertura", { state: "visible" }); await p.waitForFunction(() => window.pronto && artes().length === 1);
+  await p.waitForSelector("#abertura", { state: "hidden" }); const t = await p.evaluate(() => textos.join("|")); for (const n of ["0 de 3", "3 de 3"]) A.ok(t.includes(n), t);
+  const q = await (await b.newContext()).newPage(); q.setDefaultTimeout(40000);
+  await q.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+  await q.goto(pagina); await q.waitForFunction(() => /aceleração/.test(document.querySelector("#abertura p")?.textContent)); A.ok(await q.locator("#abertura").isVisible()); await q.screenshot({ path: "dist/tela-erro.png" }); ok("R-PNL-026");
+}
+
+const partes = { historico, fechar, nome, telas, modos, abertura };
 (async () => {
   const b = await chromium.launch({ channel: "msedge", args: ["--enable-unsafe-swiftshader"] });
   try {
-    const r = await Promise.allSettled(Object.values(partes).map((f) => f(b)));
+    const r = [], pedidas = process.argv.slice(2), fila = Object.keys(partes).filter((n) => !pedidas.length || pedidas.includes(n)).map((n) => partes[n]); // node test-acabamento.cjs telas modos
+    const roda = async () => { for (let f; (f = fila.shift()); ) r.push(...(await Promise.allSettled([f(b)]))); };
+    await Promise.all([roda(), roda()]);
     for (const x of r) if (x.status === "rejected") { process.exitCode = 1; console.error(x.reason.message.slice(0, 700), (x.reason.stack.match(/test-acabamento.cjs:\d+/g) || []).join(" ")); }
     if (!process.exitCode) console.log("Acabamento OK");
   } finally { await b.close(); }
