@@ -5,7 +5,8 @@
     "build": "node build.cjs && node build-painel.cjs",
     "test": "node test.cjs",
     "test:centro": "node test-centro.cjs",
-    "test:painel": "node test-painel.cjs"
+    "test:painel": "node test-painel.cjs",
+    "test:prova": "node test-prova.cjs"
   },
   "dependencies": {
     "three": "0.160.0",

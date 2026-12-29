@@ -20,8 +20,11 @@ Cada regra tem um ID citado no teste que a verifica.
 - **R-PNL-010** · Comparar P a GG mostra uma pessoa de cada tamanho.
 - **R-PNL-011** · A cor vale para todos. Cor original devolve a roupa de origem e mantém a arte.
 - **R-PNL-012** · Salvar PNG gera a imagem dos modelos visíveis com tamanho, medida e créditos CC BY.
-- **R-PNL-013** · Aceita PNG, JPEG e WebP de até 10 MB. Arquivo inválido gera aviso e não altera nada. A margem transparente não conta na medida.
+- **R-PNL-013** · Aceita PNG, JPEG e WebP de até 10 MB, pelo botão ou soltos na página. Solta sobre uma peça do desenho, a arte vai para ela. Arquivo inválido gera aviso e não altera nada. A margem transparente não conta na medida.
 - **R-PNL-014** · Arte de cor lisa aparece lisa: a textura da roupa original não deixa manchas nem emendas sobre ela. A luz e o relevo do modelo continuam.
 - **R-PNL-015** · As alças da arte selecionada giram e redimensionam. O giro encaixa a cada 45°.
 - **R-PNL-016** · Os nomes das peças não ficam cobertos pelas réguas.
 - **R-PNL-017** · Com mais de uma fileira, todos os modelos têm o mesmo tamanho na tela.
+- **R-PNL-018** · Salvar prova gera um arquivo único com as artes, posições, cor, Fixa ou Proporcional, tamanhos, medidas e modelos. Abrir prova, pelo botão ou soltando o arquivo, devolve a mesma imagem, sem precisar das artes de origem. Os tamanhos e medidas da prova valem para a tela aberta e não substituem os guardados no navegador.
+- **R-PNL-019** · Prova inválida ou de versão desconhecida gera aviso e não altera nada.
+- **R-PNL-020** · Abrir uma prova com mudanças não salvas pede confirmação. Cancelar mantém tudo.
