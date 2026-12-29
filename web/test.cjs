@@ -27,8 +27,16 @@ const assert = require("node:assert/strict"),
     });
 
     p.setDefaultTimeout(6000);
+    await p.click("#compare");
+    await p.waitForFunction(()=>views.length===4 && !document.querySelector("#next").disabled);
+    await p.screenshot({path:"dist/tamanhos.jpg",quality:94});
+    await p.click("#compare");
+    await p.waitForFunction(()=>!document.querySelector("#next").disabled);
     await p.fill("#shirtColor", "#da4664");
-    assert.equal(await p.evaluate(() => shirtColor.value.getHexString()), "da4664");
+    assert.equal(
+      await p.evaluate(() => shirtColor.value.getHexString()),
+      "da4664",
+    );
     await p.locator("#originalColor").check();
     assert.equal(await p.evaluate(() => useShirtColor.value), 0);
     await p.locator("#originalColor").uncheck();
@@ -55,29 +63,45 @@ const assert = require("node:assert/strict"),
     });
     await p.waitForFunction(() => custom.value === 1);
     await p.screenshot({ path: "dist/arte.jpg" });
+    const groups = await p.evaluate(() =>
+      sizes.map((sz) => Object.values(grade).filter((s) => s === sz).length),
+    );
+    assert.deepEqual(groups, [3, 4, 4, 3]);
+    await p.click("#compare");
+    await p.waitForFunction(
+      () => views.length === 4 && !document.querySelector("#next").disabled,
+    );
+    const defaults = await p.evaluate(() => views.map((v) => grade[v.k]));
+    assert.deepEqual(defaults, ["P", "M", "G", "GG"]);
+    await p.screenshot({ path: "dist/grade.jpg", quality: 93 });
+    await p.click("#compare");
     await p.click("#assign");
     await p.locator("#list select").first().selectOption("G");
     await p.click("#done");
     await p.selectOption("#filter", "G");
     await p.waitForTimeout(500);
-    assert.equal(await p.locator("article:visible").count(), 1);
+    assert.equal(await p.locator("article:visible").count(), 3);
+    assert.equal(await p.evaluate(() => manual[4]), "G");
     await p.fill("#side", "0.2");
     await p.fill("#height", "-0.4");
-    await p.fill("#scale", "0.83");
+    await p.fill("#cmWidth", "23.5");
     let [dl] = await Promise.all([
       p.waitForEvent("download"),
       p.click("#save"),
     ]);
     assert.equal(await dl.failure(), null);
     await p.selectOption("#filter", "P");
-    assert.match(await p.locator("#note").textContent(), /Nenhum vínculo/);
+    assert.equal(await p.locator("article:visible").count(), 3);
     await p.selectOption("#filter", "");
     await p.waitForTimeout(600);
     await p.setInputFiles("#file", "local/art.jpg");
     await p.waitForFunction(
       () => document.querySelector("h1").textContent === "art.jpg",
     );
-    assert.equal(await p.evaluate(() => shirtColor.value.getHexString()), "da4664");
+    assert.equal(
+      await p.evaluate(() => shirtColor.value.getHexString()),
+      "da4664",
+    );
     await p.click("#reset");
     await p.click("#next");
     await p.waitForFunction(() => views[0].k === 9);
@@ -85,7 +109,49 @@ const assert = require("node:assert/strict"),
       await p.evaluate(() => [views[0].k, custom.value]),
       [9, 1],
     );
-    assert.equal(await p.evaluate(() => shirtColor.value.getHexString()), "da4664");
+    assert.equal(
+      await p.evaluate(() => shirtColor.value.getHexString()),
+      "da4664",
+    );
+    await p.click("#compare");
+    await p.waitForFunction(
+      () => views.length === 4 && !document.querySelector("#next").disabled,
+    );
+    assert.equal(await p.locator("article:visible").count(), 4);
+    await p.click("#calibrate");
+    for (const [i, width] of [45, 50, 55, 60].entries()) {
+      await p.locator("#sizeRows input").nth(i).fill(String(width));
+    }
+    await p.click("#applyWidths");
+    await p.fill("#cmWidth", "30");
+    await p.click("#relative");
+    const widthsBySize = () =>
+      p.evaluate(() =>
+        views.map((view, slot) =>
+          Number.parseFloat(
+            printSpec(view.k, slot).label.split(" · ")[1].replace(",", "."),
+          ),
+        ),
+      );
+    assert.deepEqual(await widthsBySize(), [27, 30, 33, 36]);
+    await p.click("#fixed");
+    assert.deepEqual(await widthsBySize(), [30, 30, 30, 30]);
+    await p.click("#calibrate");
+    await p.click("#suggest");
+    await p.click("#applyWidths");
+    assert.deepEqual(await widthsBySize(), [24.8, 27.5, 30.3, 33]);
+    const [comparison] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#save"),
+    ]);
+    assert.equal(await comparison.failure(), null);
+    await p.reload();
+    await p.waitForFunction(() => window.ready);
+    assert.equal(await p.evaluate(() => grade[4]), "G");
+    await p.click("#assign");
+    await p.locator("#list select").first().selectOption("");
+    await p.click("#done");
+    assert.equal(await p.evaluate(() => grade[4]), "M");
     console.log("Provador OK");
   } finally {
     await browser.close();

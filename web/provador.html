@@ -343,15 +343,16 @@
         <option>M</option>
         <option>G</option>
         <option>GG</option></select
-      ><button id="assign">Vincular modelos</button>
+      ><button id="assign">Revisar tamanhos</button>
     </div>
     <span id="note"></span>
   </div>
   <dialog id="grade" style="border: 0; border-radius: 18px">
     <h2>Grade de referência</h2>
     <p>
-      Indique o tamanho de cada modelo para esta comparação.<br />Os vínculos
-      ficam neste navegador e podem ser alterados.
+      A estimativa compara a largura e a profundidade das camisetas dos 14
+      modelos. Os grupos são relativos ao catálogo. Escolha um tamanho para
+      confirmar ou corrigir o vínculo neste navegador.
     </p>
     <div id="list"></div>
     <button id="done">Concluir</button>
@@ -390,6 +391,160 @@
       }
     }
   </style>
+  <style>
+    #measure {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 10px 0 14px;
+      border-top: 1px solid #ddd;
+    }
+    #measure input,
+    #measurements input {
+      width: 76px;
+      background: white;
+      border: 1px solid #c7cbd4;
+      border-radius: 9px;
+      padding: 7px 5px;
+      font: 600 15px Segoe UI;
+    }
+    #measure button {
+      padding: 8px 12px;
+    }
+    #measure label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #measure .primary,
+    #applyWidths {
+      background: #2048bd;
+      color: #fff;
+    }
+    #calibration {
+      border: none;
+      border-radius: 18px;
+      width: min(92%, 570px);
+      color: #222631;
+      padding: 24px;
+    }
+    #calibration::backdrop {
+      background: #11182770;
+    }
+    #calibration h2 {
+      font: 32px Georgia;
+      margin: 0;
+    }
+    #calibration p {
+      line-height: 1.45;
+    }
+    #calibration table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 14px 0;
+      text-align: left;
+    }
+    #calibration td,
+    #calibration th {
+      padding: 8px 4px;
+      border-bottom: 1px solid #ddd;
+      font-size: 14px;
+    }
+    #calibration form > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: end;
+    }
+    #calibration button {
+      padding: 9px 12px;
+    }
+    #measureStatus {
+      font-size: 13px;
+      color: #4a5265;
+    }
+    article .dimensions {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      max-width: calc(100% - 78px);
+      padding: 7px 11px;
+      background: #ffffffea;
+      border-radius: 12px;
+      font: 600 13px Segoe UI;
+      pointer-events: none;
+      white-space: pre-line;
+    }
+    article {
+      height: clamp(380px, calc(100dvh - 438px), 850px);
+    }
+    main.compare:not(.solo) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (max-width: 1050px) {
+      main.compare:not(.solo) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 610px) {
+      main.compare:not(.solo) {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <section id="measure">
+    <div class="seg" id="units">
+      <button class="on" id="fixed">Fixa</button
+      ><button id="relative">Proporcional</button>
+    </div>
+    <label for="cmWidth" id="widthLabel">Largura</label
+    ><input
+      type="number"
+      min="0.1"
+      max="200"
+      step="0.1"
+      id="cmWidth"
+      value="30"
+    />
+    × <label for="cmHeight">Altura</label
+    ><input type="number" min="0.1" max="200" step="0.1" id="cmHeight" /> cm
+    <button id="compare" class="primary">Comparar P a GG</button>
+    <button id="calibrate">Medidas e sugestões</button>
+    <span id="measureStatus"></span>
+  </section>
+  <dialog id="calibration">
+    <form id="measurements">
+      <h2>Medidas da camiseta</h2>
+      <p>
+        Estenda a peça sem esticar. Meça em linha reta de uma axila à outra ou
+        use a largura da tabela do fornecedor. Se a tabela trouxer a
+        circunferência do peito da peça, divida por dois.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Tam.</th>
+            <th>Peça (cm)</th>
+            <th>Fixa (cm)</th>
+            <th>Proporcional (cm)</th>
+          </tr>
+        </thead>
+        <tbody id="sizeRows"></tbody>
+      </table>
+      <p id="ratioNote"></p>
+      <p>
+        Use a sugestão de 55% como ponto de partida visual para uma estampa
+        central. Confira a área de impressão com a gráfica.
+      </p>
+      <div>
+        <button type="button" id="suggest">Usar 55%</button
+        ><button type="button" id="defaults">Exemplos</button
+        ><button type="button" id="cancelWidths">Cancelar</button
+        ><button id="applyWidths">Aplicar</button>
+      </div>
+    </form>
+  </dialog>
   <main></main>
   <nav>
     <div class="seg" id="angles">
@@ -400,15 +555,7 @@
       <button id="spin">▷ Girar</button><button id="reset">↺ Restaurar</button>
     </div>
     <div class="tools">
-      <label for="scale">Estampa</label
-      ><input
-        id="scale"
-        type="range"
-        min=".25"
-        max="1.12"
-        value="1"
-        step=".01"
-      /><label for="height">Altura</label
+      <label for="height">Posição vertical</label
       ><input
         id="height"
         type="range"
@@ -503,33 +650,53 @@
         "Branca · esporte",
       ];
     async function group(n) {
-      const subset = order
-        .slice(0, 14)
-        .filter((k) => !$("#filter").value || grade[k] === chosen);
-      const total = Math.ceil(subset.length / 3);
+      const subset = compare
+        ? sizes.map(
+            (sz, i) =>
+              choice[i] ??
+              order.find((k) => manual[k] === sz) ??
+              order.find((k) => grade[k] === sz) ??
+              order.find((k) => !grade[k]) ??
+              4,
+          )
+        : order
+            .slice(0, 14)
+            .filter((k) => !$("#filter").value || grade[k] === chosen);
+      const total = Math.ceil(subset.length / (compare ? 4 : 3));
       page = n % Math.max(total, 1);
       solo = -1;
       $("main").classList.remove("solo");
-      $("#note").textContent = subset.length
-        ? subset.length + " modelos · Vínculos visuais, sem medidas reais"
-        : "Nenhum vínculo para " +
-          chosen +
-          ". Use Vincular modelos ou veja todos.";
+      $("#note").textContent = compare
+        ? "Estimativa por proporção · Revise os vínculos com a gráfica."
+        : subset.length
+          ? subset.length + " modelos · Tamanhos estimados ou informados"
+          : "Nenhum vínculo para " +
+            chosen +
+            ". Use Revisar tamanhos ou Comparar P a GG.";
       $("#save").disabled = !subset.length;
       $("#next").hidden = total <= 1;
       cards.forEach((card, i) => {
-        card.hidden = i + page * 3 >= subset.length;
+        card.hidden = compare ? false : i >= 3 || i + page * 3 >= subset.length;
+        card.inPage = !card.hidden;
         card.rev = (card.rev || 0) + 1;
         card.lastChild.textContent = "↗";
         for (const opt of card.querySelector("select").options) {
           const k = +opt.value;
-          opt.disabled = !subset.includes(k);
-          opt.textContent = names[k] + " · " + (grade[k] || "Sem tamanho");
+          opt.disabled = compare ? false : !subset.includes(k);
+          opt.textContent =
+            names[k] +
+            (compare
+              ? grade[k]
+                ? (manual[k] ? " · " : " · ~") + grade[k]
+                : ""
+              : " · " + (grade[k] || "Sem tamanho"));
         }
       });
       $("#next").disabled = true;
       await Promise.all(
-        subset.slice(page * 3, page * 3 + 3).map((k, i) => change(i, k)),
+        subset
+          .slice(page * 3, page * 3 + (compare ? 4 : 3))
+          .map((k, i) => change(i, k)),
       );
       $("#next").disabled = false;
       $("#status").hidden = true;
@@ -545,11 +712,12 @@
       initial.height = 1184;
       initial.getContext("2d").drawImage(sample.image, 0, 0, 1600, 1184);
       sample.dispose();
+      measureArt(initial, true);
       print = new T.CanvasTexture(initial);
       print.flipY = false;
       print.colorSpace = T.SRGBColorSpace;
       print.anisotropy = 4;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 4; i++) {
         let card = document.createElement("article");
         card.innerHTML =
           '<canvas></canvas><select aria-label="Pessoa ' +
@@ -568,11 +736,13 @@
                 "</option>",
             )
             .join("") +
-          '</select><button aria-label="Ampliar">↗</button>';
+          '</select><span class="dimensions"></span><button aria-label="Ampliar">↗</button>';
         $("main").append(card);
         cards.push(card);
-        card.querySelector("select").onchange = (e) =>
+        card.querySelector("select").onchange = (e) => {
+          if (compare) choice[i] = +e.target.value;
           change(i, +e.target.value);
+        };
       }
       $("#next").onclick = () => group(page + 1);
       for (let model of models) {
@@ -643,6 +813,7 @@
           mat.onBeforeCompile = (q) => {
             Object.assign(q.uniforms, {
               custom,
+              artCenter,
               shirtColor,
               useShirtColor,
               lightShirt,
@@ -654,7 +825,7 @@
               enabled,
               ctr: { value: new T.Vector2(cx, cy) },
               widthP: { value: aw },
-              chest: {value: new T.Vector2(left,right)},
+              chest: { value: new T.Vector2(left, right) },
               which: { value: [8, 9, 10, 12, 13].includes(k) ? 1 : 0 },
               darkOriginal: { value: +[0, 11].includes(k) },
               patternOriginal: { value: +[10, 13].includes(k) },
@@ -667,7 +838,7 @@
                 "#include <begin_vertex>\nfabric=vec3(position.xy + printOffset, position.z); bodyX=position.x;",
               );
             q.fragmentShader =
-              "varying vec3 fabric; varying float bodyX; uniform sampler2D print, shirtMask; uniform vec3 shirtColor; uniform float useShirtColor, lightShirt; uniform float custom,side,darkOriginal,patternOriginal,depth,sizeP,up,enabled,which,widthP;uniform vec2 ctr, chest;\n" +
+              "varying vec3 fabric; varying float bodyX; uniform sampler2D print, shirtMask; uniform vec3 shirtColor; uniform float useShirtColor, lightShirt; uniform float custom,side,darkOriginal,patternOriginal,depth,sizeP,up,enabled,which,widthP;uniform vec2 ctr, chest, artCenter;\n" +
               q.fragmentShader.replace(
                 "#include <map_fragment>",
                 `#include <map_fragment>
@@ -691,7 +862,7 @@
  limit += .013*(1.-smoothstep(.13,.22,p.y));
  float panel = 1.-smoothstep(limit-.002,limit+.003,abs(lateral));
  vec2 st=(p.xy-ctr)/(widthP*.94) - vec2(side*.17,up*.122);
- st=st/sizeP*vec2(1.,-1.35135)+vec2(.496,.477);
+ st=st/sizeP*vec2(1.,-1.35135)+artCenter;
  vec3 neighborhood=texture2D(map,vMapUv,3.0).rgb;
  float averageTone=dot(neighborhood,vec3(.2126,.7152,.0722));
  float relief=clamp((tone+.008)/(averageTone+.008),.42,1.24);
@@ -747,7 +918,7 @@
         }
         g.setAttribute("position", new T.BufferAttribute(p, 3));
         const offsets = new Int16Array(read(o.printOffset).buffer);
-        const fabricOffset = Float32Array.from(offsets, n => n / 100000);
+        const fabricOffset = Float32Array.from(offsets, (n) => n / 100000);
         g.setAttribute("printOffset", new T.BufferAttribute(fabricOffset, 2));
         g.setAttribute("normal", new T.BufferAttribute(n, 3, true));
         g.setAttribute("uv", new T.BufferAttribute(u, 2, true));
@@ -790,11 +961,7 @@
         solo = -1;
         $("main").classList.remove("solo");
         cards.forEach((card, j) => {
-          card.hidden =
-            j + page * 3 >=
-            order
-              .slice(0, 14)
-              .filter((k) => !$("#filter").value || grade[k] === chosen).length;
+          card.hidden = !card.inPage;
           card.lastChild.textContent = "↗";
         });
         resize();
@@ -834,7 +1001,10 @@
         c.top = H;
         c.bottom = -H;
         c.updateProjectionMatrix();
-        size.value = +$("#scale").value;
+        const spec = printSpec(views[k].k, k);
+        size.value = spec.scale;
+        const badge = card.querySelector(".dimensions");
+        if (badge.textContent !== spec.label) badge.textContent = spec.label;
         up.value = +$("#height").value;
         enabled.value = +printing;
         pivot.position.y =
@@ -844,7 +1014,7 @@
         r.render(s, c);
       });
     }
-    all("input").forEach((x) => (x.oninput = draw));
+    all("input:not([type=number])").forEach((x) => (x.oninput = draw));
     all("#angles button").forEach(
       (b, i) =>
         (b.onclick = () => {
@@ -892,7 +1062,7 @@
         w = list[0].r.domElement.width,
         h = list[0].r.domElement.height;
       canvas.width = w * list.length;
-      canvas.height = h + 96;
+      canvas.height = h + 128;
       let g = canvas.getContext("2d");
       g.fillStyle = "#f3f3ef";
       g.fillRect(0, 0, canvas.width, canvas.height);
@@ -900,6 +1070,10 @@
       g.font = "18px Segoe UI";
       list.forEach((v, i) => {
         g.drawImage(v.r.domElement, w * i, 0, w, h);
+        const label = v.card
+          .querySelector(".dimensions")
+          .textContent.replaceAll("\n", " · ");
+        g.fillText(label, i * w + 14, h + 104, w - 28);
         let m = models[v.k].meta;
         g.fillText(
           m.title + " · " + m.author.split(" (")[0],
@@ -920,29 +1094,52 @@
       a.download = "Alfaiate-" + (chosen || "comparacao") + ".png";
       a.click();
     };
-    const grade = {},
+    // Catalog order matches placement.json. The indices are half-perimeters
+    // of ellipses, normalized by model height. Depth is the median of six
+    // central chest sections, using the 6th and 94th depth percentiles.
+    const torsoIndex = [
+      0.349216, 0.298014, 0.295667, 0.266175, 0.264963, 0.25862, 0.301004,
+      0.278704, 0.259624, 0.272975, 0.223544, 0.294439, 0.297806, 0.276187,
+    ];
+    const sizes = ["P", "M", "G", "GG"];
+    const ranked = torsoIndex
+      .map((_, i) => i)
+      .sort((a, b) => torsoIndex[a] - torsoIndex[b]);
+    const estimated = {};
+    ranked.forEach((k, rank) => {
+      const fraction = rank / (ranked.length - 1);
+      estimated[k] = sizes[Math.round(fraction * 3)];
+    });
+    const manual = {};
+    const grade = { ...estimated },
       key = "alfaiate.grade.v1";
     let chosen = "";
     try {
-      Object.assign(grade, JSON.parse(localStorage.getItem(key) || "{}"));
+      const saved = JSON.parse(localStorage.getItem(key) || "{}");
+      for (const k of ranked) {
+        if (sizes.includes(saved[k])) manual[k] = grade[k] = saved[k];
+      }
     } catch {}
     for (const k of order.slice(0, 14)) {
       const label = document.createElement("label"),
         select = document.createElement("select");
       label.textContent = names[k];
-      for (const size of ["", "P", "M", "G", "GG"])
-        select.add(new Option(size || "Sem tamanho", size));
-      select.value = grade[k] || "";
+      select.add(new Option("Estimativa · " + estimated[k], ""));
+      for (const size of sizes) select.add(new Option(size, size));
+      select.value = manual[k] || "";
       select.onchange = () => {
-        grade[k] = select.value;
+        if (select.value) manual[k] = select.value;
+        else delete manual[k];
+        grade[k] = manual[k] || estimated[k];
       };
       label.append(select);
       $("#list").append(label);
     }
     $("#assign").onclick = () => $("#grade").showModal();
     $("#grade").onclose = () => {
+      for (const i of Object.keys(choice)) delete choice[i];
       try {
-        localStorage.setItem(key, JSON.stringify(grade));
+        localStorage.setItem(key, JSON.stringify(manual));
       } catch {
         alert("Vínculos válidos apenas nesta sessão.");
       }
@@ -951,6 +1148,219 @@
     $("#done").onclick = () => $("#grade").close();
     $("#filter").onchange = () => {
       chosen = $("#filter").value;
+      group(0);
+    };
+
+    const examples = [48, 51, 54, 57];
+    const measureKey = "alfaiate.chest.v1";
+    let widths = examples.slice(),
+      measured = sizes.map(() => false);
+    let compare = false,
+      proportional = false,
+      printWidth = 30;
+    let artAspect = 1,
+      textureFraction = 1;
+    const format = (n) =>
+      n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+    const dimensions = (w) => format(w) + " × " + format(w / artAspect);
+    const choice = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(measureKey));
+      if (
+        saved?.widths?.length === 4 &&
+        saved.widths.every((w) => Number.isFinite(w) && w >= 15 && w <= 120)
+      ) {
+        widths = saved.widths;
+        measured = sizes.map((_, i) => saved.measured?.[i] === true);
+      }
+    } catch {}
+    function refreshInputs() {
+      $("#cmWidth").value = Number(printWidth.toFixed(1));
+      $("#cmHeight").value = Number((printWidth / artAspect).toFixed(1));
+      $("#widthLabel").textContent = proportional ? "Largura na M" : "Largura";
+      $("#relative").classList.toggle("on", proportional);
+      $("#fixed").classList.toggle("on", !proportional);
+      $("#measureStatus").textContent =
+        (measured.every(Boolean)
+          ? "Grade informada"
+          : measured.some(Boolean)
+            ? "Grade parcial"
+            : "Grade de exemplo") +
+        (proportional
+          ? " · " + format((100 * printWidth) / widths[1]) + "% da largura"
+          : " · Proporção travada");
+    }
+    function setMode(relative) {
+      proportional = relative;
+      refreshInputs();
+      draw();
+    }
+    $("#relative").onclick = () => setMode(true);
+    $("#fixed").onclick = () => setMode(false);
+    for (const id of ["cmWidth", "cmHeight"]) {
+      const input = $("#" + id);
+      input.oninput = () => {
+        const width = input.valueAsNumber * (id === "cmHeight" ? artAspect : 1);
+        if (
+          !Number.isFinite(width) ||
+          width < 0.1 ||
+          width > 200 ||
+          width / artAspect > 200
+        ) {
+          $("#measureStatus").textContent =
+            "Informe medidas entre 0,1 e 200 cm.";
+          return;
+        }
+        printWidth = width;
+        if (id === "cmHeight") $("#cmWidth").value = Number(width.toFixed(1));
+        else $("#cmHeight").value = Number((width / artAspect).toFixed(1));
+        draw();
+      };
+      input.onchange = () => {
+        refreshInputs();
+        draw();
+      };
+      input.onblur = refreshInputs;
+    }
+    let pending, edited, useSuggestion;
+    function table() {
+      const base = pending[1];
+      const ratio = useSuggestion ? 0.55 : printWidth / base;
+      const fixed = useSuggestion ? base * ratio : printWidth;
+      sizes.forEach((sz, i) => {
+        $("#fixed" + sz).textContent = dimensions(fixed);
+        $("#relative" + sz).textContent = dimensions(ratio * pending[i]);
+        $("#source" + sz).textContent = edited[i] ? "Informada" : "Exemplo";
+      });
+      $("#ratioNote").textContent =
+        "Na M, " +
+        format(fixed) +
+        " cm ocupam " +
+        format(100 * ratio) +
+        "% da largura. O modo proporcional mantém esse percentual na grade.";
+    }
+    function openTable(reset = false) {
+      pending = (reset ? examples : widths).slice();
+      edited = reset ? sizes.map(() => false) : measured.slice();
+      useSuggestion = false;
+      $("#sizeRows").innerHTML = sizes
+        .map(
+          (sz, i) =>
+            "<tr><th>" +
+            sz +
+            '</th><td><input required type="number" aria-label="Largura da camiseta ' +
+            sz +
+            '" min="15" max="120" step="0.1" value="' +
+            pending[i] +
+            '"><br><small id="source' +
+            sz +
+            '"></small></td><td id="fixed' +
+            sz +
+            '"></td><td id="relative' +
+            sz +
+            '"></td></tr>',
+        )
+        .join("");
+      all("#sizeRows input").forEach((input, i) => {
+        input.oninput = () => {
+          if (!input.validity.valid) return;
+          pending[i] = input.valueAsNumber;
+          edited[i] = true;
+          table();
+        };
+      });
+      table();
+      if (!$("#calibration").open) $("#calibration").showModal();
+    }
+    $("#suggest").onclick = () => {
+      useSuggestion = true;
+      table();
+    };
+    $("#calibrate").onclick = () => openTable();
+    $("#defaults").onclick = () => openTable(true);
+    $("#cancelWidths").onclick = () => $("#calibration").close();
+    $("#measurements").onsubmit = (e) => {
+      e.preventDefault();
+      widths = pending.slice();
+      measured = edited.slice();
+      if (useSuggestion) {
+        printWidth = widths[1] * 0.55;
+        proportional = true;
+      }
+      try {
+        localStorage.setItem(measureKey, JSON.stringify({ widths, measured }));
+      } catch {
+        alert("Medidas válidas apenas nesta sessão.");
+      }
+      refreshInputs();
+      $("#calibration").close();
+      resize();
+    };
+    function printSpec(k, slot) {
+      const size = compare ? sizes[slot] : grade[k] || "M";
+      const i = sizes.indexOf(size);
+      const width = proportional
+        ? (printWidth * widths[i]) / widths[1]
+        : printWidth;
+      const [, , base, , , left, right] = config[k];
+      const scale =
+        ((left + right) * width) / widths[i] / (base * 0.94 * textureFraction);
+      const reference = compare ? grade[k] !== size : !grade[k];
+      const label =
+        size +
+        " · " +
+        dimensions(width) +
+        " cm" +
+        (reference
+          ? " · Simulação"
+          : manual[k]
+            ? " · Informado"
+            : " · Estimado") +
+        (!measured[i] || (proportional && !measured[1])
+          ? "\nMedida de exemplo"
+          : "");
+      const clipped = width > widths[i] || width / artAspect > widths[i] * 1.12;
+      return { scale, label: label + (clipped ? "\nPode haver corte" : "") };
+    }
+    // Use the bounds of visible ink to exclude transparent padding and letterboxing.
+    function measureArt(canvas, isExample) {
+      const { width, height } = canvas;
+      const data = canvas
+        .getContext("2d")
+        .getImageData(0, 0, width, height).data;
+      let x0 = width,
+        y0 = height,
+        x1 = -1,
+        y1 = -1;
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          if (
+            isExample ? Math.max(data[i], data[i + 2]) < 66 : data[i + 3] < 10
+          )
+            continue;
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y);
+        }
+      if (x1 < x0) throw Error("Use uma imagem com conteúdo visível.");
+      textureFraction = (x1 - x0 + 1) / width;
+      artAspect = (x1 - x0 + 1) / (y1 - y0 + 1);
+      artCenter.value.set(
+        (x0 + x1 + 1) / (2 * width),
+        (y0 + y1 + 1) / (2 * height),
+      );
+      refreshInputs();
+    }
+    const artCenter = { value: new T.Vector2(0.5, 0.5) };
+    $("#compare").onclick = () => {
+      compare = !compare;
+      $("#compare").textContent = compare
+        ? "Voltar aos trios"
+        : "Comparar P a GG";
+      $("#filter").disabled = compare;
+      $("main").classList.toggle("compare", compare);
       group(0);
     };
 
@@ -987,6 +1397,7 @@
           h,
         );
         bmp.close();
+        measureArt(c, false);
         print.image = c;
         print.needsUpdate = true;
         custom.value = 1;
