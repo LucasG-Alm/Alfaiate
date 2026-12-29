@@ -2,8 +2,10 @@
   "name": "alfaiate-provador",
   "private": true,
   "scripts": {
-    "build": "node build.cjs",
-    "test": "node test.cjs"
+    "build": "node build.cjs && node build-painel.cjs",
+    "test": "node test.cjs",
+    "test:centro": "node test-centro.cjs",
+    "test:painel": "node test-painel.cjs"
   },
   "dependencies": {
     "three": "0.160.0",
