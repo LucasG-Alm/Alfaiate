@@ -1302,9 +1302,10 @@
       const width = proportional
         ? (printWidth * widths[i]) / widths[1]
         : printWidth;
-      const [, , base, , , left, right] = config[k];
+      const base = config[k][2];
+      // Largura deitada = meia volta do tronco, não a distância entre as axilas.
       const scale =
-        ((left + right) * width) / widths[i] / (base * 0.94 * textureFraction);
+        (torsoIndex[k] * width) / widths[i] / (base * 0.94 * textureFraction);
       const reference = compare ? grade[k] !== size : !grade[k];
       const label =
         size +

@@ -26,6 +26,17 @@ const assert = require("node:assert/strict"),
       ctx.fillRect(0, 0, sheet.width, sheet.height);
     });
 
+    // R-WEB-001: a malha tem altura 1, então cm por unidade é a altura da pessoa.
+    const alturas = await p.evaluate(() =>
+      config.map((c, k) => {
+        const largura = printSpec(k, 0).scale * c[2] * 0.94 * textureFraction;
+        return Math.round(printWidth / largura);
+      }),
+    );
+    console.log("R-WEB-001 alturas", alturas.join(" "));
+    for (const [k, cm] of alturas.entries())
+      if (k !== 10) assert.ok(cm >= 150 && cm <= 205, `modelo ${k}: ${cm} cm`);
+
     p.setDefaultTimeout(6000);
     await p.click("#compare");
     await p.waitForFunction(()=>views.length===4 && !document.querySelector("#next").disabled);
